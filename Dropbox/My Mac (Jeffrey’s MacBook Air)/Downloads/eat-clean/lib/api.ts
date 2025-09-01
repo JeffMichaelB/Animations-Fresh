@@ -190,3 +190,72 @@ export async function getScanHistory(): Promise<ScanHistoryItem[]> {
   // Sort by most recent first
   return scanHistory.sort((a, b) => new Date(b.scannedAt).getTime() - new Date(a.scannedAt).getTime());
 }
+
+// Top picks by category interface
+export interface CategoryLeaderboard {
+  category: string;
+  products: Product[];
+}
+
+// Categories for Top Picks
+export const TOP_PICK_CATEGORIES = [
+  'Yogurt',
+  'Cereal', 
+  'Snacks',
+  'Drinks'
+] as const;
+
+export type TopPickCategory = typeof TOP_PICK_CATEGORIES[number];
+
+export async function getTopByCategory(category: TopPickCategory): Promise<Product[]> {
+  await delay(MOCK_DELAY);
+  const allProducts = getAllMockProducts();
+  
+  // Filter products by category (case-insensitive partial match)
+  const categoryProducts = allProducts.filter(product => 
+    product.category.toLowerCase().includes(category.toLowerCase()) ||
+    product.name.toLowerCase().includes(category.toLowerCase())
+  );
+  
+  // If we don't have enough products for this category, create some mock variations
+  if (categoryProducts.length < 6) {
+    const baseProducts = categoryProducts.length > 0 ? categoryProducts : [allProducts[0]];
+    const mockVariations: Product[] = [];
+    
+    for (let i = 0; i < 8; i++) {
+      const baseProduct = baseProducts[i % baseProducts.length];
+      const variation: Product = {
+        ...baseProduct,
+        id: `${category.toLowerCase()}-${i + 1}`,
+        name: `${getCategoryProductName(category, i)} ${category}`,
+        brand: getCategoryBrand(i),
+        category: category,
+        healthScore: Math.floor(Math.random() * 40) + 60, // Score between 60-100 for top picks
+        imageUrl: baseProduct.imageUrl
+      };
+      mockVariations.push(variation);
+    }
+    
+    // Sort by health score descending
+    return mockVariations.sort((a, b) => b.healthScore - a.healthScore);
+  }
+  
+  // Sort existing products by health score descending
+  return categoryProducts.sort((a, b) => b.healthScore - a.healthScore);
+}
+
+function getCategoryProductName(category: TopPickCategory, index: number): string {
+  const productNames = {
+    'Yogurt': ['Greek', 'Organic', 'Plant-Based', 'Probiotic', 'Low-Fat', 'Vanilla', 'Strawberry', 'Blueberry'],
+    'Cereal': ['Whole Grain', 'Organic', 'High Fiber', 'Protein', 'Granola', 'Muesli', 'Steel Cut', 'Ancient Grain'],
+    'Snacks': ['Organic', 'Protein', 'Whole Grain', 'Baked', 'Raw', 'Superfood', 'Keto', 'Plant-Based'],
+    'Drinks': ['Organic', 'Cold-Pressed', 'Kombucha', 'Plant-Based', 'Protein', 'Green', 'Antioxidant', 'Electrolyte']
+  };
+  
+  return productNames[category][index % productNames[category].length];
+}
+
+function getCategoryBrand(index: number): string {
+  const brands = ['Whole Foods', 'Organic Valley', 'Simply Organic', 'Nature\'s Path', 'Clif Bar', 'KIND', 'Annie\'s', 'Blue Diamond'];
+  return brands[index % brands.length];
+}
