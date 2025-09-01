@@ -155,3 +155,38 @@ export async function getRecentScans(): Promise<Product[]> {
   const allProducts = getAllMockProducts();
   return allProducts.slice(0, 5);
 }
+
+// Scan history interface for History tab
+export interface ScanHistoryItem {
+  id: string;
+  product: Product;
+  scannedAt: string;
+  scanMethod: 'barcode' | 'photo' | 'search';
+}
+
+export async function getScanHistory(): Promise<ScanHistoryItem[]> {
+  await delay(MOCK_DELAY);
+  const allProducts = getAllMockProducts();
+  
+  // Create scan history with timestamps and methods
+  const scanHistory: ScanHistoryItem[] = allProducts.map((product, index) => ({
+    id: `scan-${product.id}-${index}`,
+    product,
+    scannedAt: new Date(Date.now() - (index * 2 * 24 * 60 * 60 * 1000)).toISOString(), // Each item 2 days apart
+    scanMethod: ['barcode', 'photo', 'search'][index % 3] as 'barcode' | 'photo' | 'search'
+  }));
+
+  // Add some duplicate scans of popular products with different timestamps
+  const popularProducts = allProducts.slice(0, 2);
+  popularProducts.forEach((product, index) => {
+    scanHistory.push({
+      id: `scan-${product.id}-duplicate-${index}`,
+      product,
+      scannedAt: new Date(Date.now() - (index * 1 * 24 * 60 * 60 * 1000)).toISOString(), // Recent scans
+      scanMethod: 'barcode'
+    });
+  });
+
+  // Sort by most recent first
+  return scanHistory.sort((a, b) => new Date(b.scannedAt).getTime() - new Date(a.scannedAt).getTime());
+}

@@ -1,233 +1,248 @@
-import React, { useState, useRef } from 'react';
-import { View, Pressable, FlatList } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { View, FlatList, ListRenderItem, Image, TouchableOpacity } from 'react-native';
 import ThemedText from 'components/ThemedText';
-import ThemedScroller from 'components/ThemeScroller';
 import Icon from 'components/Icon';
 import Header from 'components/Header';
-import { Link } from 'expo-router';
-import Section from '@/components/layout/Section';
-import { CardScroller } from '@/components/CardScroller';
-import WorkoutBarChart from '@/components/WorkoutBarChart';
+import { router } from 'expo-router';
+import { Chip } from '@/components/Chip';
+import { ScoreChip } from '@/components/score/ScoreChip';
+import { getScanHistory, ScanHistoryItem } from '@/lib/api';
 import Avatar from '@/components/Avatar';
 
-interface Workout {
-  id: string;
-  name: string;
-  duration: string;
-  exercises: number;
+type ScoreFilter = 'all' | 'great' | 'good' | 'limit' | 'avoid';
+
+interface FilterChipData {
+  id: ScoreFilter;
+  label: string;
+  color: string;
+  minScore?: number;
+  maxScore?: number;
 }
 
-// Sample data for different days
-const workoutDaysData = [
-  {
-    id: 0,
-    date: 'TUESDAY',
-    title: 'History',
-    subtitle: '3 Workouts this week',
-  },
-  {
-    id: 1,
-    date: 'YESTERDAY', 
-    title: 'History',
-    subtitle: '4 Workouts this week',
-  },
-  {
-    id: 2,
-    date: 'TODAY',
-    title: 'History',
-    subtitle: '5 Workouts this week',
-  }
+const filterChips: FilterChipData[] = [
+  { id: 'all', label: 'All', color: '#6b7280' },
+  { id: 'great', label: 'Great', color: '#10b981', minScore: 80, maxScore: 100 },
+  { id: 'good', label: 'Good', color: '#f59e0b', minScore: 60, maxScore: 79 },
+  { id: 'limit', label: 'Limit', color: '#f97316', minScore: 40, maxScore: 59 },
+  { id: 'avoid', label: 'Avoid', color: '#ef4444', minScore: 0, maxScore: 39 },
 ];
 
-const mockWorkouts: Workout[] = [
-  {
-    id: '1',
-    name: 'Upper Body Strength',
-    duration: '45 min',
-    exercises: 8,
-  },
-  {
-    id: '2',
-    name: 'HIIT Cardio',
-    duration: '30 min',
-    exercises: 12,
-  },
-  {
-    id: '3',
-    name: 'Yoga Flow',
-    duration: '60 min',
-    exercises: 15,
-  },
-  {
-    id: '4',
-    name: 'Core Blast',
-    duration: '20 min',
-    exercises: 6,
-  },
-  {
-    id: '5',
-    name: 'Lower Body Power',
-    duration: '40 min',
-    exercises: 10,
-  }
-];
+export default function ScanHistoryScreen() {
+  const [scanHistory, setScanHistory] = useState<ScanHistoryItem[]>([]);
+  const [filteredHistory, setFilteredHistory] = useState<ScanHistoryItem[]>([]);
+  const [activeFilter, setActiveFilter] = useState<ScoreFilter>('all');
+  const [loading, setLoading] = useState(true);
 
-const recentWorkouts = [
-  { name: 'Upper Body Strength', date: 'Today', duration: '45 min' },
-  { name: 'HIIT Cardio', date: 'Yesterday', duration: '30 min' },
-  { name: 'Yoga Flow', date: '2 days ago', duration: '60 min' }
-];
+  useEffect(() => {
+    loadScanHistory();
+  }, []);
 
-export default function WorkoutsScreen() {
-  const [currentDayIndex, setCurrentDayIndex] = useState(2); // Start with TODAY
-  const flatListRef = useRef<FlatList>(null);
+  useEffect(() => {
+    filterScanHistory();
+  }, [scanHistory, activeFilter]);
 
-  const handlePrevDay = () => {
-    if (currentDayIndex > 0) {
-      const newIndex = currentDayIndex - 1;
-      setCurrentDayIndex(newIndex);
-      flatListRef.current?.scrollToIndex({ index: newIndex, animated: true });
+  const loadScanHistory = async () => {
+    try {
+      setLoading(true);
+      const history = await getScanHistory();
+      setScanHistory(history);
+    } catch (error) {
+      console.error('Error loading scan history:', error);
+    } finally {
+      setLoading(false);
     }
   };
 
-  const handleNextDay = () => {
-    if (currentDayIndex < workoutDaysData.length - 1) {
-      const newIndex = currentDayIndex + 1;
-      setCurrentDayIndex(newIndex);
-      flatListRef.current?.scrollToIndex({ index: newIndex, animated: true });
+  const filterScanHistory = () => {
+    if (activeFilter === 'all') {
+      setFilteredHistory(scanHistory);
+      return;
+    }
+
+    const selectedFilter = filterChips.find(chip => chip.id === activeFilter);
+    if (!selectedFilter) {
+      setFilteredHistory(scanHistory);
+      return;
+    }
+
+    const filtered = scanHistory.filter(item => {
+      const score = item.product.healthScore;
+      return score >= (selectedFilter.minScore || 0) && score <= (selectedFilter.maxScore || 100);
+    });
+
+    setFilteredHistory(filtered);
+  };
+
+  const handleFilterPress = (filterId: ScoreFilter) => {
+    setActiveFilter(filterId);
+  };
+
+  const formatScanDate = (dateString: string) => {
+    const date = new Date(dateString);
+    const now = new Date();
+    const diffInHours = Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60));
+    
+    if (diffInHours < 1) return 'Just now';
+    if (diffInHours < 24) return `${diffInHours}h ago`;
+    
+    const diffInDays = Math.floor(diffInHours / 24);
+    if (diffInDays === 1) return 'Yesterday';
+    if (diffInDays < 7) return `${diffInDays} days ago`;
+    
+    return date.toLocaleDateString();
+  };
+
+  const getScanMethodIcon = (method: string) => {
+    switch (method) {
+      case 'barcode': return 'QrCode';
+      case 'photo': return 'Camera';
+      case 'search': return 'Search';
+      default: return 'Scan';
     }
   };
 
-  const renderWorkoutDay = ({ item }: { item: typeof workoutDaysData[0] }) => (
-    <WorkoutDayContent data={item} />
+  const renderScanHistoryItem: ListRenderItem<ScanHistoryItem> = ({ item }) => (
+    <TouchableOpacity
+      onPress={() => router.push(`/product/${item.product.id}`)}
+      className="flex-row items-center p-4 bg-background border-b border-border"
+      activeOpacity={0.7}
+    >
+      {/* Product Image */}
+      <Image
+        source={
+          item.product.imageUrl 
+            ? { uri: item.product.imageUrl }
+            : require('@/assets/img/service-1.jpg')
+        }
+        className="w-16 h-16 rounded-lg mr-4"
+        resizeMode="cover"
+      />
+      
+      {/* Product Info */}
+      <View className="flex-1">
+        <View className="flex-row items-start justify-between mb-1">
+          <View className="flex-1 mr-3">
+            <ThemedText className="text-base font-semibold mb-1" numberOfLines={1}>
+              {item.product.name}
+            </ThemedText>
+            <ThemedText className="text-sm text-gray-600 dark:text-gray-400 mb-2" numberOfLines={1}>
+              {item.product.brand} • {item.product.category}
+            </ThemedText>
+          </View>
+          <ScoreChip score={item.product.healthScore} showLabel={false} />
+        </View>
+        
+        {/* Scan Details */}
+        <View className="flex-row items-center">
+          <Icon 
+            name={getScanMethodIcon(item.scanMethod)} 
+            size={12} 
+            className="mr-1 opacity-60"
+          />
+          <ThemedText className="text-xs text-gray-500 mr-3">
+            {item.scanMethod}
+          </ThemedText>
+          <ThemedText className="text-xs text-gray-500">
+            {formatScanDate(item.scannedAt)}
+          </ThemedText>
+        </View>
+      </View>
+      
+      {/* Chevron */}
+      <Icon name="ChevronRight" size={16} className="ml-2 opacity-30" />
+    </TouchableOpacity>
   );
 
-  const onScrollEnd = (event: any) => {
-    const contentOffset = event.nativeEvent.contentOffset.x;
-    const viewSize = event.nativeEvent.layoutMeasurement.width;
-    const pageIndex = Math.round(contentOffset / viewSize);
-    setCurrentDayIndex(pageIndex);
-  };
+  if (loading) {
+    return (
+      <>
+        <Header
+          title="Scan History"
+          className='bg-secondary'
+          leftComponent={<Avatar src={require('@/assets/img/user-3.jpg')} size="sm" link="/screens/profile" />}
+        />
+        <View className="flex-1 justify-center items-center">
+          <ThemedText className="text-gray-500">Loading scan history...</ThemedText>
+        </View>
+      </>
+    );
+  }
 
   return (
     <>
       <Header
-        title="History"
+        title="Scan History"
         className='bg-secondary'
         leftComponent={<Avatar src={require('@/assets/img/user-3.jpg')} size="sm" link="/screens/profile" />}
-        rightComponents={[<Icon name="PlusCircle" size={24} href="/screens/add-workout" className="text-light-text dark:text-dark-text" />]}
+        rightComponents={[
+          <TouchableOpacity key="search" onPress={() => router.push('/')}>
+            <Icon name="Search" size={24} className="text-light-text dark:text-dark-text" />
+          </TouchableOpacity>
+        ]}
       />
-      <View className='w-full bg-secondary border-b border-border py-4 px-global flex-row justify-between items-center'>
-        <Pressable onPress={handlePrevDay} disabled={currentDayIndex === 0}>
-          <Icon name="ChevronLeft" size={20} className={currentDayIndex === 0 ? 'opacity-30' : ''} />
-        </Pressable>
-        <ThemedText className='text-base'>{workoutDaysData[currentDayIndex].date}</ThemedText>
-        <Pressable onPress={handleNextDay} disabled={currentDayIndex === workoutDaysData.length - 1}>
-          <Icon name="ChevronRight" size={20} className={currentDayIndex === workoutDaysData.length - 1 ? 'opacity-30' : ''} />
-        </Pressable>
-      </View>
       
-      <ThemedScroller className="flex-1 !px-0">
-        {/* Horizontal scrollable chart section */}
+      {/* Filter Chips */}
+      <View className="bg-secondary border-b border-border px-4 py-3">
         <FlatList
-          ref={flatListRef}
-          data={workoutDaysData}
-          renderItem={renderWorkoutDay}
-          keyExtractor={(item) => item.id.toString()}
+          data={filterChips}
+          renderItem={({ item }) => (
+            <Chip
+              key={item.id}
+              label={item.label}
+              isSelected={activeFilter === item.id}
+              onPress={() => handleFilterPress(item.id)}
+              className="mr-2"
+              style={{
+                backgroundColor: activeFilter === item.id ? item.color + '20' : undefined,
+                borderColor: activeFilter === item.id ? item.color : undefined,
+                borderWidth: 1,
+              }}
+            />
+          )}
+          keyExtractor={(item) => item.id}
           horizontal
-          pagingEnabled
           showsHorizontalScrollIndicator={false}
-          onMomentumScrollEnd={onScrollEnd}
-          initialScrollIndex={2}
-          getItemLayout={(data, index) => {
-            const { width } = require('react-native').Dimensions.get('window');
-            return {
-              length: width,
-              offset: width * index,
-              index,
-            };
-          }}
         />
-        
-        {/* Static content below */}
-        
-          <View className='px-global mt-6'>
-            <Section title="Recent Workouts" className='mb-6'>
-              <CardScroller space={10} className='mt-2'>
-                {recentWorkouts.map((workout, index) => (
-                  <Link key={index} asChild href="/screens/workout-detail">
-                    <Pressable
-                      className="bg-secondary  min-h-[150px] w-[150px] dark:bg-dark-secondary rounded-lg p-4 mb-2 items-start justify-between"
-                    >
-                      <ThemedText className="font-medium text-base text-light-text dark:text-dark-text">
-                        {workout.name}
-                      </ThemedText>
-                      <ThemedText className="text-xs text-light-subtext dark:text-dark-subtext mt-auto">
-                        {workout.date} • {workout.duration}
-                      </ThemedText>
-                    </Pressable>
-                  </Link>
-                ))}
-              </CardScroller>
-            </Section>
+      </View>
 
-            <Section title="Available Workouts" className='mb-6 mt-5'>
-              <FlatList
-                className='mt-4'
-                data={mockWorkouts}
-                renderItem={renderWorkoutCard}
-                keyExtractor={(item) => item.id}
-                scrollEnabled={false}
-                showsVerticalScrollIndicator={false}
-              />
-            </Section>
+      {/* Scan History List */}
+      <View className="flex-1 bg-background">
+        {filteredHistory.length === 0 ? (
+          <View className="flex-1 justify-center items-center p-6">
+            <Icon name="History" size={48} className="mb-4 opacity-50" />
+            <ThemedText className="text-center text-gray-500 mb-2">
+              {activeFilter === 'all' 
+                ? 'No scans yet' 
+                : `No ${filterChips.find(f => f.id === activeFilter)?.label.toLowerCase()} products found`
+              }
+            </ThemedText>
+            <ThemedText className="text-center text-gray-400 text-sm">
+              {activeFilter === 'all' 
+                ? 'Start scanning products to see them here' 
+                : 'Try changing the filter or scan more products'
+              }
+            </ThemedText>
           </View>
-        </ThemedScroller>
+        ) : (
+          <>
+            {/* Results Counter */}
+            <View className="px-4 py-3 bg-secondary border-b border-border">
+              <ThemedText className="text-sm text-gray-600 dark:text-gray-400">
+                {filteredHistory.length} {filteredHistory.length === 1 ? 'scan' : 'scans'}
+                {activeFilter !== 'all' && ` • ${filterChips.find(f => f.id === activeFilter)?.label} products`}
+              </ThemedText>
+            </View>
+            
+            <FlatList
+              data={filteredHistory}
+              renderItem={renderScanHistoryItem}
+              keyExtractor={(item) => item.id}
+              showsVerticalScrollIndicator={false}
+            />
+          </>
+        )}
+      </View>
     </>
   );
 }
 
-const WorkoutDayContent = ({ data }: { data: typeof workoutDaysData[0] }) => {
-  const { width } = require('react-native').Dimensions.get('window');
-  
-  return (
-    <View style={{ width }} className='bg-secondary'>
-      <View className='px-global'>
-        <Section title={data.title} subtitle={data.subtitle} titleSize='3xl' className='mt-10 mb-2' />
-        <WorkoutBarChart className="mb-10 mt-6" />
-      </View>
-    </View>
-  );
-};
-
-const renderWorkoutCard = ({ item }: { item: Workout }) => {
-  return (
-    <Link asChild href="/screens/workout-tracker">
-      <Pressable className="bg-secondary  dark:bg-dark-secondary flex-row items-center justify-between rounded-xl p-4 mb-4">
-
-        <View className="flex-1">
-          <ThemedText className="text-lg mb-4 font-semibold text-light-text dark:text-dark-text">
-            {item.name}
-          </ThemedText>
-
-          <View className="flex-row items-center gap-4">
-            <View className="flex-row items-center">
-              <Icon name="Clock" size={14} className="text-light-subtext dark:text-dark-subtext mr-1" />
-              <ThemedText className="text-sm text-light-subtext dark:text-dark-subtext">
-                {item.duration}
-              </ThemedText>
-            </View>
-
-            <View className="flex-row items-center">
-              <ThemedText className="text-sm text-light-subtext dark:text-dark-subtext">
-                {item.exercises} exercises
-              </ThemedText>
-            </View>
-          </View>
-
-        </View>
-        <Icon name="Play" size={17} className="w-10 h-10 items-center justify-center bg-background dark:bg-dark-primary/60 rounded-full" />
-      </Pressable>
-    </Link>
-  );
-}
