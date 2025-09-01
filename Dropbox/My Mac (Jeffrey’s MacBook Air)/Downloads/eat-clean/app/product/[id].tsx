@@ -9,7 +9,10 @@ import Section from '../../components/layout/Section';
 import ProgressBar from '../../components/ProgressBar';
 import ThemeTabs, { ThemeTab } from '../../components/ThemeTabs';
 import ThemeFlatList from '../../components/ThemeFlatList';
+import Header from '../../components/Header';
+import ThemedText from '../../components/ThemedText';
 import { shadowPresets } from '../../utils/useShadow';
+import { useThemeColors } from '../../app/contexts/ThemeColors';
 
 import ScoreChip from '../../components/score/ScoreChip';
 
@@ -26,6 +29,7 @@ import {
 export default function ProductDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
+  const colors = useThemeColors();
 
   const [product, setProduct] = useState<Product | null>(null);
   const [score, setScore] = useState<ScoreSummary | null>(null);
@@ -50,24 +54,29 @@ export default function ProductDetailScreen() {
 
   if (!product || !score) {
     return (
-      <ScrollView className="flex-1 bg-background">
-        <View className="px-global pt-global">
-          <Text className="text-2xl font-bold">Loading…</Text>
-        </View>
-      </ScrollView>
+      <>
+        <Header showBackButton title="Product Details" />
+        <ScrollView className="flex-1 bg-background">
+          <View className="px-global pt-global">
+            <ThemedText className="text-2xl font-bold">Loading…</ThemedText>
+          </View>
+        </ScrollView>
+      </>
     );
   }
 
   const tabs = ['Nutrition', 'Additives', 'Organic/Safety', 'Swaps'];
 
   return (
-    <ScrollView className="flex-1 bg-background">
-      {/* Header */}
-      <View className="px-global pt-global">
-        <Text className="text-2xl font-bold">{product.name}</Text>
-        <Text className="text-base opacity-70">
-          {product.brand} • {product.category}
-        </Text>
+    <>
+      <Header showBackButton title="Product Details" />
+      <ScrollView className="flex-1 bg-background">
+        {/* Header */}
+        <View className="px-global pt-global">
+          <ThemedText className="text-2xl font-bold">{product.name}</ThemedText>
+          <ThemedText className="text-base opacity-70">
+            {product.brand} • {product.category}
+          </ThemedText>
 
         <View className="mt-4 flex-row items-center">
           <ScoreChip score={score.final} label={score.label} />
@@ -76,7 +85,7 @@ export default function ProductDetailScreen() {
         <View className="mt-3 flex-row flex-wrap">
           {score.badges.map((b) => (
             <View key={b} className="mr-2 mb-2 rounded-full bg-secondary px-3 py-1">
-              <Text className="text-sm">{b}</Text>
+              <ThemedText className="text-sm">{b}</ThemedText>
             </View>
           ))}
         </View>
@@ -93,10 +102,10 @@ export default function ProductDetailScreen() {
 
       {/* Why it matters */}
       <Section title="Why it matters for kids 4–8" className="px-global mt-4">
-        <Text className="text-base leading-6">
+        <ThemedText className="text-base leading-6">
           Balanced choice: protein and calcium support bones; moderate sugar to watch. Consider plain yogurt with fruit
           for even less sugar.
-        </Text>
+        </ThemedText>
       </Section>
 
       {/* Tabs */}
@@ -120,13 +129,15 @@ export default function ProductDetailScreen() {
       {/* Compare CTA */}
       <View className="px-global py-6">
         <TouchableOpacity
-          className="rounded-xl bg-primary px-4 py-3"
+          className="rounded-xl px-4 py-3"
+          style={{ backgroundColor: colors.highlight }}
           onPress={() => router.push(`/product/${product.id}/compare`)}
         >
-          <Text className="text-center text-base font-semibold text-white">Compare</Text>
+          <ThemedText className="text-center text-base font-semibold" style={{ color: 'white' }}>Compare</ThemedText>
         </TouchableOpacity>
       </View>
     </ScrollView>
+    </>
   );
 }
 
@@ -150,8 +161,8 @@ function NutritionPanel({ product, breakdown }: { product: Product; breakdown: S
       {rows.map((r) => (
         <View key={r.label} className="mb-3 p-4 rounded-xl bg-secondary">
           <View className="flex-row items-center justify-between">
-            <Text className="text-base font-semibold">{r.label}</Text>
-            <Text className="text-base opacity-70">{r.value}</Text>
+            <ThemedText className="text-base font-semibold">{r.label}</ThemedText>
+            <ThemedText className="text-base opacity-70">{r.value}</ThemedText>
           </View>
           {typeof r.pct === 'number' && (
             <View className="mt-2">
@@ -176,8 +187,8 @@ function NutritionPanel({ product, breakdown }: { product: Product; breakdown: S
             return (
               <View key={k} className="mb-3">
                 <View className="flex-row items-center justify-between">
-                  <Text className="text-base">{labelMap[k]}</Text>
-                  <Text className="text-base font-medium">{v}% DV</Text>
+                  <ThemedText className="text-base">{labelMap[k]}</ThemedText>
+                  <ThemedText className="text-base font-medium">{v}% DV</ThemedText>
                 </View>
                 <View className="mt-1">
                   <ProgressBar percentage={Math.max(0, Math.min(100, Number(v)))} />
@@ -206,7 +217,7 @@ function AdditivesPanel({ product, breakdown }: { product: Product; breakdown: S
     <View className="mt-3">
       {items.length === 0 ? (
         <View className="p-4 rounded-xl bg-secondary">
-          <Text className="text-base">No flagged additives.</Text>
+          <ThemedText className="text-base">No flagged additives.</ThemedText>
         </View>
       ) : (
         items.map((it) => (
@@ -214,14 +225,14 @@ function AdditivesPanel({ product, breakdown }: { product: Product; breakdown: S
             <View className="flex-row items-center justify-between">
               <View className="flex-row items-center">
                 <RiskDot risk={it.risk} />
-                <Text className="ml-2 text-base font-semibold">{displayAdditive(product, it.code)}</Text>
+                <ThemedText className="ml-2 text-base font-semibold">{displayAdditive(product, it.code)}</ThemedText>
               </View>
-              <Text className="text-base opacity-70">-{it.penalty} pts</Text>
+              <ThemedText className="text-base opacity-70">-{it.penalty} pts</ThemedText>
             </View>
             {typeof it.percentADI === 'number' && (
-              <Text className="mt-1 text-sm opacity-70">
+              <ThemedText className="mt-1 text-sm opacity-70">
                 ~{Math.round((it.percentADI || 0) * 100)}% ADI per serving
-              </Text>
+              </ThemedText>
             )}
           </View>
         ))
@@ -237,10 +248,10 @@ function OrganicPanel({ product, breakdown }: { product: Product; breakdown: Sco
   return (
     <View className="mt-3">
       <View className="mb-3 p-4 rounded-xl bg-secondary">
-        <Text className="text-base">
+        <ThemedText className="text-base">
           {product.isOrganic ? 'Certified organic' : 'Conventional'} • Packaging:{' '}
           {(product.packaging ?? ['N/A']).join(', ')}
-        </Text>
+        </ThemedText>
       </View>
       <BreakdownRow label="Organic & safety bonus" value={`+${breakdown.organic_safety} pts`} />
       <BreakdownRow
@@ -256,7 +267,7 @@ function SwapsPanel({ swaps, onOpen }: { swaps: Swap[]; onOpen: (id: string) => 
   if (!swaps || swaps.length === 0) {
     return (
       <View className="mt-3 p-4 rounded-xl bg-secondary">
-        <Text className="text-base">No alternatives available yet.</Text>
+        <ThemedText className="text-base">No alternatives available yet.</ThemedText>
       </View>
     );
   }
@@ -271,8 +282,8 @@ function SwapsPanel({ swaps, onOpen }: { swaps: Swap[]; onOpen: (id: string) => 
               <View className="flex-row items-center">
                 <Image source={{ uri: item.image }} style={{ width: 64, height: 64, borderRadius: 8 }} />
                 <View className="ml-3 flex-1">
-                  <Text className="text-base font-semibold">{item.name}</Text>
-                  <Text className="text-sm opacity-70">{item.brand}</Text>
+                  <ThemedText className="text-base font-semibold">{item.name}</ThemedText>
+                  <ThemedText className="text-sm opacity-70">{item.brand}</ThemedText>
                 </View>
                 <ScoreChip score={item.score} />
               </View>
@@ -294,15 +305,27 @@ function pctOf(value: number, goal: number) {
 function BreakdownRow({ label, value }: { label: string; value: string }) {
   return (
     <View className="mb-2 flex-row items-center justify-between">
-      <Text className="text-base">{label}</Text>
-      <Text className="text-base font-semibold">{value}</Text>
+      <ThemedText className="text-base">{label}</ThemedText>
+      <ThemedText className="text-base font-semibold">{value}</ThemedText>
     </View>
   );
 }
 
 function RiskDot({ risk }: { risk: 'low' | 'moderate' | 'high' }) {
-  const color = risk === 'high' ? 'bg-rose-500' : risk === 'moderate' ? 'bg-amber-500' : 'bg-emerald-500';
-  return <View className={`h-3 w-3 rounded-full ${color}`} />;
+  const colors = useThemeColors();
+  
+  const riskColors = {
+    low: '#10B981', // emerald-500
+    moderate: '#F59E0B', // amber-500  
+    high: '#EF4444', // rose-500
+  };
+  
+  return (
+    <View 
+      className="h-3 w-3 rounded-full" 
+      style={{ backgroundColor: riskColors[risk] }}
+    />
+  );
 }
 
 function displayAdditive(product: Product, code: string) {

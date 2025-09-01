@@ -1,6 +1,9 @@
 // components/score/ScoreChip.tsx
 import React from 'react';
 import { View, Text } from 'react-native';
+import { useThemeColors } from '../../app/contexts/ThemeColors';
+import ThemedText from '../ThemedText';
+
 // Using simple string concatenation instead of classnames for now
 function cn(...classes: (string | undefined | false | null)[]): string {
   return classes.filter(Boolean).join(' ');
@@ -14,10 +17,17 @@ type Props = {
 };
 
 function band(score: number) {
-  if (score >= 80) return { label: 'Great' as const, color: 'bg-emerald-500', text: 'text-white' };
-  if (score >= 60) return { label: 'Good' as const, color: 'bg-sky-500', text: 'text-white' };
-  if (score >= 40) return { label: 'Limit' as const, color: 'bg-amber-500', text: 'text-black' };
-  return { label: 'Avoid' as const, color: 'bg-rose-500', text: 'text-white' };
+  const scoreColors = {
+    great: { bg: '#10B981', text: '#FFFFFF' }, // emerald-500, white
+    good: { bg: '#0EA5E9', text: '#FFFFFF' }, // sky-500, white  
+    limit: { bg: '#F59E0B', text: '#000000' }, // amber-500, black
+    avoid: { bg: '#EF4444', text: '#FFFFFF' }, // rose-500, white
+  };
+
+  if (score >= 80) return { label: 'Great' as const, colors: scoreColors.great };
+  if (score >= 60) return { label: 'Good' as const, colors: scoreColors.good };
+  if (score >= 40) return { label: 'Limit' as const, colors: scoreColors.limit };
+  return { label: 'Avoid' as const, colors: scoreColors.avoid };
 }
 
 const sizeMap = {
@@ -27,17 +37,25 @@ const sizeMap = {
 };
 
 export default function ScoreChip({ score, label, size = 'md', className }: Props) {
+  const colors = useThemeColors();
   const b = band(score);
   const resolvedLabel = label ?? b.label;
+  
   return (
     <View className={cn('flex-row items-center', className)}>
-      <View className={cn(b.color, sizeMap[size])}>
-        <Text className={cn('font-semibold', b.text)}>
+      <View 
+        className={sizeMap[size]}
+        style={{ backgroundColor: b.colors.bg }}
+      >
+        <Text 
+          className="font-semibold"
+          style={{ color: b.colors.text }}
+        >
           {score}
-          <Text className={cn('opacity-80')}> /100</Text>
+          <Text style={{ color: b.colors.text, opacity: 0.8 }}> /100</Text>
         </Text>
       </View>
-      <Text className="ml-2 text-base font-semibold">{resolvedLabel}</Text>
+      <ThemedText className="ml-2 text-base font-semibold">{resolvedLabel}</ThemedText>
     </View>
   );
 }
