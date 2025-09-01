@@ -24,10 +24,10 @@ export default function CustomDrawerContent() {
             </Pressable>
 
             <View className='flex-col pb-6 mb-6 border-b border-border'>
-                <NavItem href="/(drawer)/(tabs)/index" icon="Home" label="Scan Hub" description="Product scanning" />
-                <NavItem href="/(drawer)/(tabs)/workouts" icon="History" label="History" description="Scan history" />
-                <NavItem href="/(drawer)/(tabs)/meals" icon="Star" label="Top Picks" description="Best products" />
-                <NavItem href="/(drawer)/(tabs)/progress" icon="BarChart3" label="Insights" description="Weekly analytics" />
+                <NavItem href="/(drawer)/(tabs)/" icon="Home" label="Scan Hub" description="Product scanning" />
+                <NavItem href="/(drawer)/(tabs)/history" icon="History" label="History" description="Scan history" />
+                <NavItem href="/(drawer)/(tabs)/top-picks" icon="Star" label="Top Picks" description="Best products" />
+                <NavItem href="/(drawer)/(tabs)/insights" icon="BarChart3" label="Insights" description="Weekly analytics" />
                 <NavItem href="/screens/edit-profile" icon="Settings" label="Settings" description="App preferences" />
             </View>
             

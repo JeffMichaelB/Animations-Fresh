@@ -32,8 +32,8 @@ export default function Layout() {
 
         {/* History Tab */}
         <TabTrigger
-          name="workouts"
-          href="/workouts"
+          name="history"
+          href="/history"
           asChild
         >
           <TabButton labelAnimated={true} icon="History">History</TabButton>
@@ -45,8 +45,8 @@ export default function Layout() {
 
         {/* Top Picks Tab */}
         <TabTrigger
-          name="meals"
-          href="/meals"
+          name="top-picks"
+          href="/top-picks"
           asChild
         >
           <TabButton labelAnimated={true} icon="Star">Top Picks</TabButton>
@@ -54,8 +54,8 @@ export default function Layout() {
 
         {/* Insights Tab */}
         <TabTrigger
-          name="progress"
-          href="/progress"
+          name="insights"
+          href="/insights"
           asChild
         >
           <TabButton labelAnimated={true} icon="BarChart3">Insights</TabButton>
