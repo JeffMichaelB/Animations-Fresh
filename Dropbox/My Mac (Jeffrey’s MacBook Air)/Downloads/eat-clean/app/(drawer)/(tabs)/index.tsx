@@ -67,8 +67,8 @@ export default function ScanHubScreen() {
         className='bg-secondary'
         leftComponent={<Avatar src={require('@/assets/img/user-3.jpg')} size="sm" link="/screens/profile" />}
         rightComponents={[
-          <HeaderIcon key="search" name="Search" href="/screens/search" />,
-          <HeaderIcon key="notifications" name="Bell" href="/screens/notifications" />
+          <HeaderIcon key="search" icon="Search" href="/screens/search" />,
+          <HeaderIcon key="notifications" icon="Bell" href="/screens/notifications" />
         ]}
       />
 
