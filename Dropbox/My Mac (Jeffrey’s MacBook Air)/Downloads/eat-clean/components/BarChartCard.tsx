@@ -1,7 +1,9 @@
+import { useFocusEffect } from '@react-navigation/native';
 import React, { useRef, useCallback } from 'react';
 import { View, Animated, Easing } from 'react-native';
-import { useFocusEffect } from '@react-navigation/native';
+
 import ThemedText from './ThemedText';
+
 import useThemeColors from '@/app/contexts/ThemeColors';
 
 interface BarChartCardProps {
@@ -23,27 +25,25 @@ const BarChartCard: React.FC<BarChartCardProps> = ({
   showXAxis = false,
   barColor,
   className = '',
-  height = 160
+  height = 160,
 }) => {
   const colors = useThemeColors();
   const chartHeight = height - (showXAxis ? 40 : 10); // Reserve space for X-axis labels
-  
+
   // Animation values for each bar
-  const animatedValues = useRef(
-    data.map(() => new Animated.Value(0))
-  ).current;
+  const animatedValues = useRef(data.map(() => new Animated.Value(0))).current;
 
   // Calculate scaling with fixed 0-100 range
   const minValue = 0; // Always start from 0
   const maxValue = 100; // Always end at 100
   const range = 100; // Fixed range
-  
+
   // Default Y-axis labels if not provided - use fixed 0-100 scale
   const defaultYLabels = yAxisLabels || [0, 50, 100];
 
   const startAnimation = useCallback(() => {
     // Reset all bars
-    animatedValues.forEach(anim => anim.setValue(0));
+    animatedValues.forEach((anim) => anim.setValue(0));
 
     // Animate bars with staggered timing
     const animations = animatedValues.map((anim, index) =>
@@ -53,7 +53,7 @@ const BarChartCard: React.FC<BarChartCardProps> = ({
         delay: index * 20,
         useNativeDriver: false,
         //easing: Easing.ease,
-      })
+      }),
     );
 
     Animated.parallel(animations).start();
@@ -62,7 +62,7 @@ const BarChartCard: React.FC<BarChartCardProps> = ({
   useFocusEffect(
     useCallback(() => {
       startAnimation();
-    }, [startAnimation])
+    }, [startAnimation]),
   );
 
   return (
@@ -85,7 +85,7 @@ const BarChartCard: React.FC<BarChartCardProps> = ({
           <View className="h-full flex-row items-end justify-between px-0">
             {data.map((value, index) => {
               const heightPercentage = (value - minValue) / range;
-              
+
               return (
                 <View key={index} className="flex-1 items-center ">
                   <Animated.View
@@ -107,15 +107,13 @@ const BarChartCard: React.FC<BarChartCardProps> = ({
           </View>
         </View>
       </View>
-      
+
       {/* Bottom Axis - Labels */}
       {showXAxis && labels && (
         <View className="flex-row mt-2" style={{ marginLeft: showYAxis ? 32 : 0 }}>
           {labels.map((label, index) => (
             <View key={index} className="flex-1 items-center">
-              <ThemedText className="text-xs opacity-60">
-                {label}
-              </ThemedText>
+              <ThemedText className="text-xs opacity-60">{label}</ThemedText>
             </View>
           ))}
         </View>

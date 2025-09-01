@@ -10,7 +10,7 @@ export default function ThemedFooter({ children, className, ...props }: ThemeFoo
   const insets = useSafeAreaInsets();
   return (
     <View
-      style={{paddingBottom: insets.bottom}}
+      style={{ paddingBottom: insets.bottom }}
       className={`bg-background dark:bg-dark-primary px-global pt-global w-full  ${className || ''}`}
       {...props}
     >

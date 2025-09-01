@@ -1,12 +1,22 @@
-import React, { useRef, useEffect } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Pressable, ViewStyle, Animated, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 import { useThemeColors } from 'app/contexts/ThemeColors';
-import { Link } from 'expo-router';
-import Icon, { IconName } from './Icon';
-import { router } from 'expo-router';
-import { LinearGradient } from 'expo-linear-gradient';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BlurView } from 'expo-blur';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Link, router } from 'expo-router';
+import React, { useRef, useEffect } from 'react';
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  StyleSheet,
+  Pressable,
+  ViewStyle,
+  Animated,
+  NativeScrollEvent,
+  NativeSyntheticEvent,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import Icon, { IconName } from './Icon';
 import ThemedText from './ThemedText';
 
 type HeaderProps = {
@@ -61,9 +71,9 @@ const Header: React.FC<HeaderProps> = ({
       Animated.spring(translateY, {
         toValue: 0,
         useNativeDriver: true,
-        tension: 30,      // Higher tension for faster movement
-        friction: 50,     // Lower friction for slight bounce
-        velocity: 3,      // Higher initial velocity for more dramatic entrance
+        tension: 30, // Higher tension for faster movement
+        friction: 50, // Lower friction for slight bounce
+        velocity: 3, // Higher initial velocity for more dramatic entrance
       }).start();
     }
     // When hiding, use spring animation to slide up
@@ -71,9 +81,9 @@ const Header: React.FC<HeaderProps> = ({
       Animated.spring(translateY, {
         toValue: -150,
         useNativeDriver: true,
-        tension: 80,      // High tension for quick movement
-        friction: 12,     // Moderate friction for less bounce
-        velocity: 2,      // Initial velocity for natural feel
+        tension: 80, // High tension for quick movement
+        friction: 12, // Moderate friction for less bounce
+        velocity: 2, // Initial velocity for natural feel
       }).start();
     }
   }, [visible, collapsible, translateY]);
@@ -89,14 +99,17 @@ const Header: React.FC<HeaderProps> = ({
   const AnimatedView = Animated.createAnimatedComponent(View);
 
   // Position absolute for collapsible or transparent/blurred variant
-  const containerStyle = (collapsible || isTransparent || isBlurred) ? {
-    transform: collapsible ? [{ translateY }] : undefined,
-    position: 'absolute' as const,
-    top: 0,
-    left: 0,
-    right: 0,
-    zIndex: 100,
-  } : {};
+  const containerStyle =
+    collapsible || isTransparent || isBlurred
+      ? {
+          transform: collapsible ? [{ translateY }] : undefined,
+          position: 'absolute' as const,
+          top: 0,
+          left: 0,
+          right: 0,
+          zIndex: 100,
+        }
+      : {};
 
   if (isBlurred) {
     return (
@@ -107,29 +120,27 @@ const Header: React.FC<HeaderProps> = ({
         className={`w-full pt-4  px-global z-50 bg-light-primary/60 dark:bg-dark-primary/80 ${className}`}
       >
         <View className="flex-row justify-between">
-          <View className='flex-row items-center'>
+          <View className="flex-row items-center">
             {showBackButton && (
-              <TouchableOpacity onPress={handleBackPress} className='mr-global relative z-50'>
+              <TouchableOpacity onPress={handleBackPress} className="mr-global relative z-50">
                 <Icon name="ArrowLeft" size={24} color="white" />
               </TouchableOpacity>
             )}
 
-            <View className='flex-row items-center relative z-50'>
+            <View className="flex-row items-center relative z-50">
               {leftComponent}
 
-              {title && (
-                <ThemedText className='text-lg font-bold'>{title}</ThemedText>
-              )}
+              {title && <ThemedText className="text-lg font-bold">{title}</ThemedText>}
             </View>
           </View>
 
           {middleComponent && (
-            <View className='flex-row items-center absolute top-0 left-0 right-0 bottom-0 justify-center'>
+            <View className="flex-row items-center absolute top-0 left-0 right-0 bottom-0 justify-center">
               {middleComponent}
             </View>
           )}
 
-          <View className='flex-row items-center relative z-50'>
+          <View className="flex-row items-center relative z-50">
             {rightComponents.map((component, index) => (
               <View key={index} className="ml-6">
                 {component}
@@ -152,29 +163,27 @@ const Header: React.FC<HeaderProps> = ({
         end={{ x: 0, y: 1 }}
       >
         <View className="flex-row justify-between">
-          <View className='flex-row items-center'>
+          <View className="flex-row items-center">
             {showBackButton && (
-              <TouchableOpacity onPress={handleBackPress} className='mr-global relative z-50'>
+              <TouchableOpacity onPress={handleBackPress} className="mr-global relative z-50">
                 <Icon name="ArrowLeft" size={24} color="white" />
               </TouchableOpacity>
             )}
 
-            <View className='flex-row items-center relative z-50'>
+            <View className="flex-row items-center relative z-50">
               {leftComponent}
 
-              {title && (
-                <Text className='text-white text-lg font-bold'>{title}</Text>
-              )}
+              {title && <Text className="text-white text-lg font-bold">{title}</Text>}
             </View>
           </View>
 
           {middleComponent && (
-            <View className='flex-row items-center absolute top-0 left-0 right-0 bottom-0 justify-center'>
+            <View className="flex-row items-center absolute top-0 left-0 right-0 bottom-0 justify-center">
               {middleComponent}
             </View>
           )}
 
-          <View className='flex-row items-center relative z-50'>
+          <View className="flex-row items-center relative z-50">
             {rightComponents.map((component, index) => (
               <View key={index} className="ml-6">
                 {component}
@@ -188,43 +197,38 @@ const Header: React.FC<HeaderProps> = ({
   }
 
   return (
-
     <AnimatedView
       style={[
         collapsible ? { paddingTop: insets.top } : { paddingTop: insets.top + 0 },
         style,
-        containerStyle
+        containerStyle,
       ]}
       className={`w-full pb-2 flex-row justify-between px-global bg-background relative z-50 ${className}`}
     >
-      
       {(showBackButton || leftComponent || title) && (
-        <View className='flex-row items-center flex-1'>
+        <View className="flex-row items-center flex-1">
           {showBackButton && (
-            <TouchableOpacity onPress={handleBackPress} className='mr-global relative z-50 py-4'>
+            <TouchableOpacity onPress={handleBackPress} className="mr-global relative z-50 py-4">
               <Icon name="ArrowLeft" size={24} color={isTransparent ? 'white' : colors.icon} />
             </TouchableOpacity>
           )}
 
-          {leftComponent || title && (
-            <View className='flex-row items-center relative z-50 py-4  '>
-              {leftComponent}
+          {leftComponent ||
+            (title && (
+              <View className="flex-row items-center relative z-50 py-4  ">
+                {leftComponent}
 
-              {title && (
-                <ThemedText className='text-lg font-bold'>{title}</ThemedText>
-              )}
-            </View>
-          )}
+                {title && <ThemedText className="text-lg font-bold">{title}</ThemedText>}
+              </View>
+            ))}
         </View>
       )}
       {middleComponent && (
-        <View className='flex-row items-center justify-center flex-1 py-4 '>
-          {middleComponent}
-        </View>
+        <View className="flex-row items-center justify-center flex-1 py-4 ">{middleComponent}</View>
       )}
 
       {rightComponents.length > 0 && (
-        <View className='flex-row items-center justify-end relative z-50 flex-1 '>
+        <View className="flex-row items-center justify-end relative z-50 flex-1 ">
           {rightComponents.map((component, index) => (
             <View key={index} className="ml-6">
               {component}
@@ -234,7 +238,6 @@ const Header: React.FC<HeaderProps> = ({
       )}
       {children}
     </AnimatedView>
-
   );
 };
 
@@ -249,27 +252,34 @@ type HeaderItemProps = {
   isWhite?: boolean;
 };
 
-export const HeaderIcon = ({ href, icon, hasBadge, onPress, className = '', isWhite = false }: HeaderItemProps) => (
+export const HeaderIcon = ({
+  href,
+  icon,
+  hasBadge,
+  onPress,
+  className = '',
+  isWhite = false,
+}: HeaderItemProps) => (
   <>
     {onPress ? (
-      <TouchableOpacity onPress={onPress} className='overflow-visible'>
-        <View className={`flex-row items-center justify-center relative overflow-visible h-7 w-7 ${className}`}>
+      <TouchableOpacity onPress={onPress} className="overflow-visible">
+        <View
+          className={`flex-row items-center justify-center relative overflow-visible h-7 w-7 ${className}`}
+        >
           {hasBadge && (
-            <View className='w-4 h-4 border-2 border-light-primary dark:border-dark-primary z-30 absolute -top-0 -right-0 bg-red-500 rounded-full' />
+            <View className="w-4 h-4 border-2 border-light-primary dark:border-dark-primary z-30 absolute -top-0 -right-0 bg-red-500 rounded-full" />
           )}
-          {isWhite ? (
-            <Icon name={icon} size={25} color="white" />
-          ) : (
-            <Icon name={icon} size={25} />
-          )}
+          {isWhite ? <Icon name={icon} size={25} color="white" /> : <Icon name={icon} size={25} />}
         </View>
       </TouchableOpacity>
     ) : (
       <Link href={href} asChild>
-        <TouchableOpacity className='overflow-visible'>
-          <View className={`flex-row items-center justify-center relative overflow-visible h-7 w-7 ${className}`}>
+        <TouchableOpacity className="overflow-visible">
+          <View
+            className={`flex-row items-center justify-center relative overflow-visible h-7 w-7 ${className}`}
+          >
             {hasBadge && (
-              <View className='w-4 h-4 border-2 border-background z-30 absolute -top-0 -right-[3px] bg-red-500 rounded-full' />
+              <View className="w-4 h-4 border-2 border-background z-30 absolute -top-0 -right-[3px] bg-red-500 rounded-full" />
             )}
             {isWhite ? (
               <Icon name={icon} size={25} color="white" />

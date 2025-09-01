@@ -1,15 +1,16 @@
-import { View, Image } from 'react-native';
+import { Link } from 'expo-router';
 import React, { useState, useEffect } from 'react';
-import Header from '@/components/Header';
-import ThemedScroller from '@/components/ThemeScroller';
+import { View, Image } from 'react-native';
+
 import { Chip } from '@/components/Chip';
+import Header from '@/components/Header';
+import Icon, { IconName } from '@/components/Icon';
 import SkeletonLoader from '@/components/SkeletonLoader';
+import TabScreenWrapper from '@/components/TabScreenWrapper';
+import ThemedScroller from '@/components/ThemeScroller';
+import ThemedText from '@/components/ThemedText';
 import List from '@/components/layout/List';
 import ListItem from '@/components/layout/ListItem';
-import { Link } from 'expo-router';
-import ThemedText from '@/components/ThemedText';
-import TabScreenWrapper from '@/components/TabScreenWrapper';
-import Icon, { IconName } from '@/components/Icon';
 
 type NotificationType = 'workout' | 'achievement' | 'reminder' | 'social' | 'health' | 'all';
 
@@ -44,16 +45,16 @@ export default function NotificationsScreen() {
       message: 'Great job! You completed your Upper Body Strength workout',
       time: '2 min ago',
       read: false,
-      icon: 'CheckCircle'
+      icon: 'CheckCircle',
     },
     {
       id: 2,
       type: 'achievement',
       title: 'New Achievement Unlocked!',
-      message: 'Congratulations! You\'ve reached your 7-day workout streak',
+      message: "Congratulations! You've reached your 7-day workout streak",
       time: '1 hour ago',
       read: false,
-      icon: 'Award'
+      icon: 'Award',
     },
     {
       id: 3,
@@ -66,8 +67,8 @@ export default function NotificationsScreen() {
       user: {
         id: 102,
         name: 'Sarah Miller',
-        avatar: 'https://randomuser.me/api/portraits/women/44.jpg'
-      }
+        avatar: 'https://randomuser.me/api/portraits/women/44.jpg',
+      },
     },
     {
       id: 4,
@@ -76,16 +77,16 @@ export default function NotificationsScreen() {
       message: 'Time for your scheduled HIIT Cardio workout',
       time: '3 hours ago',
       read: false,
-      icon: 'Clock'
+      icon: 'Clock',
     },
     {
       id: 5,
       type: 'health',
       title: 'Hydration Goal Reached',
-      message: 'You\'ve reached your daily water intake goal of 2.5L',
+      message: "You've reached your daily water intake goal of 2.5L",
       time: '4 hours ago',
       read: true,
-      icon: 'Droplets'
+      icon: 'Droplets',
     },
     {
       id: 6,
@@ -94,7 +95,7 @@ export default function NotificationsScreen() {
       message: 'Tomorrow is your scheduled rest day. Great work this week!',
       time: '1 day ago',
       read: true,
-      icon: 'Moon'
+      icon: 'Moon',
     },
     {
       id: 7,
@@ -107,17 +108,17 @@ export default function NotificationsScreen() {
       user: {
         id: 101,
         name: 'Alex Thompson',
-        avatar: 'https://randomuser.me/api/portraits/men/32.jpg'
-      }
+        avatar: 'https://randomuser.me/api/portraits/men/32.jpg',
+      },
     },
     {
       id: 8,
       type: 'achievement',
       title: 'Personal Record!',
-      message: 'New PR! You lifted 25% more weight in today\'s session',
+      message: "New PR! You lifted 25% more weight in today's session",
       time: '2 days ago',
       read: true,
-      icon: 'TrendingUp'
+      icon: 'TrendingUp',
     },
     {
       id: 9,
@@ -126,16 +127,16 @@ export default function NotificationsScreen() {
       message: 'You got 8 hours of quality sleep last night',
       time: '2 days ago',
       read: true,
-      icon: 'Moon'
+      icon: 'Moon',
     },
     {
       id: 10,
       type: 'reminder',
       title: 'Meal Prep Reminder',
-      message: 'Don\'t forget to log your lunch calories',
+      message: "Don't forget to log your lunch calories",
       time: '3 days ago',
       read: false,
-      icon: 'Utensils'
+      icon: 'Utensils',
     },
     {
       id: 11,
@@ -148,17 +149,17 @@ export default function NotificationsScreen() {
       user: {
         id: 103,
         name: 'Michael Chen',
-        avatar: 'https://randomuser.me/api/portraits/men/45.jpg'
-      }
+        avatar: 'https://randomuser.me/api/portraits/men/45.jpg',
+      },
     },
     {
       id: 12,
       type: 'achievement',
       title: 'Weekly Goal Completed',
-      message: 'You\'ve completed all 5 workouts this week!',
+      message: "You've completed all 5 workouts this week!",
       time: '5 days ago',
       read: true,
-      icon: 'Trophy'
+      icon: 'Trophy',
     },
     {
       id: 13,
@@ -167,7 +168,7 @@ export default function NotificationsScreen() {
       message: 'You spent 45 minutes in your target heart rate zone',
       time: '6 days ago',
       read: true,
-      icon: 'Heart'
+      icon: 'Heart',
     },
     {
       id: 14,
@@ -176,53 +177,48 @@ export default function NotificationsScreen() {
       message: 'Consider taking a recovery day after 6 consecutive workouts',
       time: '1 week ago',
       read: false,
-      icon: 'AlertCircle'
-    }
+      icon: 'AlertCircle',
+    },
   ];
 
   // Load notifications data with proper useEffect
   useEffect(() => {
-    console.log("Loading notifications...");
-    
+    console.log('Loading notifications...');
+
     // Simulate API call with a delay
     const loadData = async () => {
       try {
         // Simulate network delay
-        await new Promise(resolve => setTimeout(resolve, 1000));
-        
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+
         // Set notifications data
         setNotificationsData(notifications);
-        
+
         // Turn off loading state
         setIsLoading(false);
-        console.log("Notifications loaded successfully");
+        console.log('Notifications loaded successfully');
       } catch (error) {
-        console.error("Error loading notifications:", error);
+        console.error('Error loading notifications:', error);
         setIsLoading(false); // Ensure loading state is turned off even if there's an error
       }
     };
-    
+
     loadData();
-    
+
     // Cleanup function
     return () => {
-      console.log("Notifications component unmounted");
+      console.log('Notifications component unmounted');
     };
-  }, []);  // Empty dependency array means this runs once on mount
+  }, []); // Empty dependency array means this runs once on mount
 
   // Filter notifications based on selected type
-  const filteredNotifications = notificationsData.filter(notification =>
-    selectedType === 'all' ? true : notification.type === selectedType
+  const filteredNotifications = notificationsData.filter((notification) =>
+    selectedType === 'all' ? true : notification.type === selectedType,
   );
-
-  
 
   return (
     <>
-      <Header 
-        showBackButton 
-        title="Notifications" 
-      />
+      <Header showBackButton title="Notifications" />
       <View className="flex-1 bg-background dark:bg-dark-primary">
         <View className="p-4 flex-row gap-1">
           <Chip
@@ -257,7 +253,7 @@ export default function NotificationsScreen() {
           />
         </View>
 
-        <ThemedScroller className='!px-0'>
+        <ThemedScroller className="!px-0">
           {isLoading ? (
             <View className="p-4">
               <SkeletonLoader variant="list" count={6} />
@@ -266,9 +262,7 @@ export default function NotificationsScreen() {
             <List variant="divided">
               {filteredNotifications.length > 0 ? (
                 filteredNotifications.map((notification) => (
-                  <View key={notification.id}>
-                    {renderNotification(notification)}
-                  </View>
+                  <View key={notification.id}>{renderNotification(notification)}</View>
                 ))
               ) : (
                 <View className="p-8 items-center">
@@ -284,30 +278,23 @@ export default function NotificationsScreen() {
 }
 
 export const renderNotification = (notification: Notification) => (
-
-    <ListItem
-      leading={
-        notification.user ? (
-          <Image
-            source={{ uri: notification.user.avatar }}
-            className="w-10 h-10 rounded-full"
-          />
-        ) : (
-          <View className="bg-secondary /30 dark:bg-dark-subtext/30 w-10 h-10 rounded-full items-center justify-center">
-            <Icon name={notification.icon} size={20} />
-          </View>
-        )
-      }
-      title={
-        <ThemedText className="font-bold">{notification.title}</ThemedText>
-      }
-      subtitle={notification.message}
-      trailing={
-        <ThemedText className="text-xs text-light-subtext dark:text-dark-subtext">
-          {notification.time}
-        </ThemedText>
-      }
-      className={`p-4 ${!notification.read ? '' : ''}`}
-    />
-
+  <ListItem
+    leading={
+      notification.user ? (
+        <Image source={{ uri: notification.user.avatar }} className="w-10 h-10 rounded-full" />
+      ) : (
+        <View className="bg-secondary /30 dark:bg-dark-subtext/30 w-10 h-10 rounded-full items-center justify-center">
+          <Icon name={notification.icon} size={20} />
+        </View>
+      )
+    }
+    title={<ThemedText className="font-bold">{notification.title}</ThemedText>}
+    subtitle={notification.message}
+    trailing={
+      <ThemedText className="text-xs text-light-subtext dark:text-dark-subtext">
+        {notification.time}
+      </ThemedText>
+    }
+    className={`p-4 ${!notification.read ? '' : ''}`}
+  />
 );

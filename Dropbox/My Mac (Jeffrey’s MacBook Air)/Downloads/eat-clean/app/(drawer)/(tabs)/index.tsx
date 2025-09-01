@@ -1,16 +1,17 @@
+import Header, { HeaderIcon } from 'components/Header';
+import Icon from 'components/Icon';
+import ThemedScroller from 'components/ThemeScroller';
+import ThemedText from 'components/ThemedText';
+import { router } from 'expo-router';
 import React, { useState, useEffect, useRef } from 'react';
 import { View, FlatList, ListRenderItem, Image, TouchableOpacity } from 'react-native';
-import ThemedText from 'components/ThemedText';
-import ThemedScroller from 'components/ThemeScroller';
-import Icon from 'components/Icon';
-import Header, { HeaderIcon } from 'components/Header';
-import { router } from 'expo-router';
-import Section from '@/components/layout/Section';
+import { ActionSheetRef } from 'react-native-actions-sheet';
+
+import ActionSheetThemed from '@/components/ActionSheetThemed';
 import Avatar from '@/components/Avatar';
 import { Button } from '@/components/Button';
 import Card from '@/components/Card';
-import ActionSheetThemed from '@/components/ActionSheetThemed';
-import { ActionSheetRef } from 'react-native-actions-sheet';
+import Section from '@/components/layout/Section';
 import { getRecentScans } from '@/lib/api';
 import { Product } from '@/lib/mock';
 
@@ -64,21 +65,23 @@ export default function ScanHubScreen() {
     <>
       <Header
         title="Scan Hub"
-        className='bg-secondary'
-        leftComponent={<Avatar src={require('@/assets/img/user-3.jpg')} size="sm" link="/screens/profile" />}
+        className="bg-secondary"
+        leftComponent={
+          <Avatar src={require('@/assets/img/user-3.jpg')} size="sm" link="/screens/profile" />
+        }
         rightComponents={[
           <HeaderIcon key="search" icon="Search" href="/screens/search" />,
-          <HeaderIcon key="notifications" icon="Bell" href="/screens/notifications" />
+          <HeaderIcon key="notifications" icon="Bell" href="/screens/notifications" />,
         ]}
       />
 
       <ThemedScroller className="flex-1">
         {/* Hero Section */}
-        <Section 
-          title="Discover What's in Your Food" 
+        <Section
+          title="Discover What's in Your Food"
           subtitle="Scan any product to get instant nutrition insights"
-          titleSize='2xl'
-          className='mt-8 mb-6' 
+          titleSize="2xl"
+          className="mt-8 mb-6"
         />
 
         {/* Primary Actions */}
@@ -109,12 +112,8 @@ export default function ScanHubScreen() {
         </View>
 
         {/* Recent Scans Section */}
-        <Section 
-          title="Last Scanned" 
-          titleSize='xl'
-          className='mb-4'
-        />
-        
+        <Section title="Last Scanned" titleSize="xl" className="mb-4" />
+
         {loading ? (
           <View className="flex-1 justify-center items-center py-8">
             <ThemedText className="text-gray-500">Loading recent scans...</ThemedText>
@@ -130,9 +129,7 @@ export default function ScanHubScreen() {
         ) : (
           <View className="flex-1 justify-center items-center py-8">
             <Icon name="QrCode" size={48} className="mb-4 opacity-50" />
-            <ThemedText className="text-center text-gray-500 mb-2">
-              No scans yet
-            </ThemedText>
+            <ThemedText className="text-center text-gray-500 mb-2">No scans yet</ThemedText>
             <ThemedText className="text-center text-gray-400 text-sm">
               Start scanning products to see them here
             </ThemedText>
@@ -143,10 +140,8 @@ export default function ScanHubScreen() {
       {/* Action Sheet for Scan Options */}
       <ActionSheetThemed ref={actionSheetRef}>
         <View className="p-6">
-          <ThemedText className="text-xl font-bold mb-6 text-center">
-            Choose Scan Method
-          </ThemedText>
-          
+          <ThemedText className="text-xl font-bold mb-6 text-center">Choose Scan Method</ThemedText>
+
           <View className="gap-3">
             <Button
               title="Scan Barcode"
@@ -166,11 +161,7 @@ export default function ScanHubScreen() {
               variant="secondary"
               onPress={() => handleScanAction('Search')}
             />
-            <Button
-              title="Cancel"
-              variant="ghost"
-              onPress={() => actionSheetRef.current?.hide()}
-            />
+            <Button title="Cancel" variant="ghost" onPress={() => actionSheetRef.current?.hide()} />
           </View>
         </View>
       </ActionSheetThemed>

@@ -1,17 +1,16 @@
 import React from 'react';
 import { View } from 'react-native';
+
 import ThemedText from './ThemedText';
 
 interface WorkoutStreakProps {
   className?: string;
 }
 
-const WorkoutStreak: React.FC<WorkoutStreakProps> = ({
-  className = ''
-}) => {
+const WorkoutStreak: React.FC<WorkoutStreakProps> = ({ className = '' }) => {
   const days = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
   const weeks = 10;
-  
+
   // Simple mock data
   const workoutData = [
     [1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 0, 1, 1, 1],
@@ -35,9 +34,7 @@ const WorkoutStreak: React.FC<WorkoutStreakProps> = ({
               <View
                 key={weekIndex}
                 className={`w-2.5 h-2.5 rounded-full ${
-                  completed 
-                    ? 'bg-sky-500' 
-                    : 'bg-gray-200 dark:bg-dark-secondary'
+                  completed ? 'bg-sky-500' : 'bg-gray-200 dark:bg-dark-secondary'
                 }`}
               />
             ))}
@@ -48,4 +45,4 @@ const WorkoutStreak: React.FC<WorkoutStreakProps> = ({
   );
 };
 
-export default WorkoutStreak; 
+export default WorkoutStreak;

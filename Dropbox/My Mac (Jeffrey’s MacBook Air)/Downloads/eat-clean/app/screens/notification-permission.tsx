@@ -1,13 +1,12 @@
+import { router } from 'expo-router';
 import React from 'react';
 import { View } from 'react-native';
-import { router } from 'expo-router';
-import ThemedText from '@/components/ThemedText';
+
 import { Button } from '@/components/Button';
 import Icon from '@/components/Icon';
+import ThemedText from '@/components/ThemedText';
 
 export default function NotificationPermissionScreen() {
- 
-
   const handleSkip = () => {
     router.replace('/screens/location-permission');
   };
@@ -23,18 +22,10 @@ export default function NotificationPermissionScreen() {
           Stay updated with property alerts, messages, and important updates
         </ThemedText>
       </View>
-      
+
       <View className="gap-1">
-        <Button
-          title="Allow Notifications"
-          size="large"
-        />
-        <Button
-          title="Skip for Now"
-          onPress={handleSkip}
-          variant="ghost"
-          size="large"
-        />
+        <Button title="Allow Notifications" size="large" />
+        <Button title="Skip for Now" onPress={handleSkip} variant="ghost" size="large" />
       </View>
     </View>
   );

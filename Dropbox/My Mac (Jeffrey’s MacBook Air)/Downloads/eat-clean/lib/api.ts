@@ -42,7 +42,7 @@ export async function searchProducts(query: string): Promise<Product[]> {
     (product) =>
       product.name.toLowerCase().includes(lowerQuery) ||
       product.brand.toLowerCase().includes(lowerQuery) ||
-      product.category.toLowerCase().includes(lowerQuery)
+      product.category.toLowerCase().includes(lowerQuery),
   );
 }
 
@@ -81,11 +81,11 @@ export async function analyzeProduct(productId: string): Promise<{
   swaps: Swap[];
 }> {
   await delay(MOCK_DELAY);
-  
+
   const product = getMockProduct(productId);
   const score = getMockScore(productId);
   const swaps = getMockSwaps(productId);
-  
+
   return {
     product: product || null,
     score: score || null,
@@ -114,7 +114,7 @@ export async function fetchUserPreferences(): Promise<UserPreferences> {
 }
 
 export async function updateUserPreferences(
-  preferences: Partial<UserPreferences>
+  preferences: Partial<UserPreferences>,
 ): Promise<UserPreferences> {
   await delay(MOCK_DELAY);
   // In real implementation, this would update the user's preferences
@@ -167,13 +167,13 @@ export interface ScanHistoryItem {
 export async function getScanHistory(): Promise<ScanHistoryItem[]> {
   await delay(MOCK_DELAY);
   const allProducts = getAllMockProducts();
-  
+
   // Create scan history with timestamps and methods
   const scanHistory: ScanHistoryItem[] = allProducts.map((product, index) => ({
     id: `scan-${product.id}-${index}`,
     product,
-    scannedAt: new Date(Date.now() - (index * 2 * 24 * 60 * 60 * 1000)).toISOString(), // Each item 2 days apart
-    scanMethod: ['barcode', 'photo', 'search'][index % 3] as 'barcode' | 'photo' | 'search'
+    scannedAt: new Date(Date.now() - index * 2 * 24 * 60 * 60 * 1000).toISOString(), // Each item 2 days apart
+    scanMethod: ['barcode', 'photo', 'search'][index % 3] as 'barcode' | 'photo' | 'search',
   }));
 
   // Add some duplicate scans of popular products with different timestamps
@@ -182,13 +182,15 @@ export async function getScanHistory(): Promise<ScanHistoryItem[]> {
     scanHistory.push({
       id: `scan-${product.id}-duplicate-${index}`,
       product,
-      scannedAt: new Date(Date.now() - (index * 1 * 24 * 60 * 60 * 1000)).toISOString(), // Recent scans
-      scanMethod: 'barcode'
+      scannedAt: new Date(Date.now() - index * 1 * 24 * 60 * 60 * 1000).toISOString(), // Recent scans
+      scanMethod: 'barcode',
     });
   });
 
   // Sort by most recent first
-  return scanHistory.sort((a, b) => new Date(b.scannedAt).getTime() - new Date(a.scannedAt).getTime());
+  return scanHistory.sort(
+    (a, b) => new Date(b.scannedAt).getTime() - new Date(a.scannedAt).getTime(),
+  );
 }
 
 // Top picks by category interface
@@ -198,30 +200,26 @@ export interface CategoryLeaderboard {
 }
 
 // Categories for Top Picks
-export const TOP_PICK_CATEGORIES = [
-  'Yogurt',
-  'Cereal', 
-  'Snacks',
-  'Drinks'
-] as const;
+export const TOP_PICK_CATEGORIES = ['Yogurt', 'Cereal', 'Snacks', 'Drinks'] as const;
 
-export type TopPickCategory = typeof TOP_PICK_CATEGORIES[number];
+export type TopPickCategory = (typeof TOP_PICK_CATEGORIES)[number];
 
 export async function getTopByCategory(category: TopPickCategory): Promise<Product[]> {
   await delay(MOCK_DELAY);
   const allProducts = getAllMockProducts();
-  
+
   // Filter products by category (case-insensitive partial match)
-  const categoryProducts = allProducts.filter(product => 
-    product.category.toLowerCase().includes(category.toLowerCase()) ||
-    product.name.toLowerCase().includes(category.toLowerCase())
+  const categoryProducts = allProducts.filter(
+    (product) =>
+      product.category.toLowerCase().includes(category.toLowerCase()) ||
+      product.name.toLowerCase().includes(category.toLowerCase()),
   );
-  
+
   // If we don't have enough products for this category, create some mock variations
   if (categoryProducts.length < 6) {
     const baseProducts = categoryProducts.length > 0 ? categoryProducts : [allProducts[0]];
     const mockVariations: Product[] = [];
-    
+
     for (let i = 0; i < 8; i++) {
       const baseProduct = baseProducts[i % baseProducts.length];
       const variation: Product = {
@@ -229,34 +227,79 @@ export async function getTopByCategory(category: TopPickCategory): Promise<Produ
         id: `${category.toLowerCase()}-${i + 1}`,
         name: `${getCategoryProductName(category, i)} ${category}`,
         brand: getCategoryBrand(i),
-        category: category,
+        category,
         healthScore: Math.floor(Math.random() * 40) + 60, // Score between 60-100 for top picks
-        imageUrl: baseProduct.imageUrl
+        imageUrl: baseProduct.imageUrl,
       };
       mockVariations.push(variation);
     }
-    
+
     // Sort by health score descending
     return mockVariations.sort((a, b) => b.healthScore - a.healthScore);
   }
-  
+
   // Sort existing products by health score descending
   return categoryProducts.sort((a, b) => b.healthScore - a.healthScore);
 }
 
 function getCategoryProductName(category: TopPickCategory, index: number): string {
   const productNames = {
-    'Yogurt': ['Greek', 'Organic', 'Plant-Based', 'Probiotic', 'Low-Fat', 'Vanilla', 'Strawberry', 'Blueberry'],
-    'Cereal': ['Whole Grain', 'Organic', 'High Fiber', 'Protein', 'Granola', 'Muesli', 'Steel Cut', 'Ancient Grain'],
-    'Snacks': ['Organic', 'Protein', 'Whole Grain', 'Baked', 'Raw', 'Superfood', 'Keto', 'Plant-Based'],
-    'Drinks': ['Organic', 'Cold-Pressed', 'Kombucha', 'Plant-Based', 'Protein', 'Green', 'Antioxidant', 'Electrolyte']
+    Yogurt: [
+      'Greek',
+      'Organic',
+      'Plant-Based',
+      'Probiotic',
+      'Low-Fat',
+      'Vanilla',
+      'Strawberry',
+      'Blueberry',
+    ],
+    Cereal: [
+      'Whole Grain',
+      'Organic',
+      'High Fiber',
+      'Protein',
+      'Granola',
+      'Muesli',
+      'Steel Cut',
+      'Ancient Grain',
+    ],
+    Snacks: [
+      'Organic',
+      'Protein',
+      'Whole Grain',
+      'Baked',
+      'Raw',
+      'Superfood',
+      'Keto',
+      'Plant-Based',
+    ],
+    Drinks: [
+      'Organic',
+      'Cold-Pressed',
+      'Kombucha',
+      'Plant-Based',
+      'Protein',
+      'Green',
+      'Antioxidant',
+      'Electrolyte',
+    ],
   };
-  
+
   return productNames[category][index % productNames[category].length];
 }
 
 function getCategoryBrand(index: number): string {
-  const brands = ['Whole Foods', 'Organic Valley', 'Simply Organic', 'Nature\'s Path', 'Clif Bar', 'KIND', 'Annie\'s', 'Blue Diamond'];
+  const brands = [
+    'Whole Foods',
+    'Organic Valley',
+    'Simply Organic',
+    "Nature's Path",
+    'Clif Bar',
+    'KIND',
+    "Annie's",
+    'Blue Diamond',
+  ];
   return brands[index % brands.length];
 }
 
@@ -289,45 +332,52 @@ export interface WeeklyInsights {
 
 export async function getWeeklyInsights(): Promise<WeeklyInsights> {
   await delay(MOCK_DELAY);
-  
+
   // Mock data for last 7 days of sugar intake (grams per serving)
   const sugarData = [12, 8, 15, 6, 11, 9, 7]; // Generally trending down
   const currentWeekAvg = sugarData.reduce((sum, val) => sum + val, 0) / sugarData.length;
   const previousWeekAvg = 13.2; // Previous week was higher
-  
+
   // Mock ultra-processed percentage
   const totalProducts = 47;
   const ultraProcessedCount = 12;
   const ultraProcessedPercentage = (ultraProcessedCount / totalProducts) * 100;
-  
+
   // Mock category scan data
   const categories = ['Snacks', 'Drinks', 'Cereal', 'Yogurt', 'Bread', 'Sauces'];
   const scanCounts = [15, 12, 8, 7, 3, 2]; // Snacks and drinks are most scanned
   const totalScans = scanCounts.reduce((sum, count) => sum + count, 0);
-  
+
   return {
     avgSugarPerServing: {
       weeklyData: sugarData,
       currentWeekAvg: Math.round(currentWeekAvg * 10) / 10,
       previousWeekAvg,
-      trend: currentWeekAvg < previousWeekAvg ? 'down' : currentWeekAvg > previousWeekAvg ? 'up' : 'stable'
+      trend:
+        currentWeekAvg < previousWeekAvg
+          ? 'down'
+          : currentWeekAvg > previousWeekAvg
+            ? 'up'
+            : 'stable',
     },
     ultraProcessedPercentage: {
       percentage: Math.round(ultraProcessedPercentage),
       totalProducts,
       ultraProcessedCount,
-      trend: ultraProcessedPercentage < 30 ? 'down' : ultraProcessedPercentage > 40 ? 'up' : 'stable'
+      trend:
+        ultraProcessedPercentage < 30 ? 'down' : ultraProcessedPercentage > 40 ? 'up' : 'stable',
     },
     categoriesScanned: {
       categories,
       scanCounts,
       totalScans,
-      mostScannedCategory: categories[0]
+      mostScannedCategory: categories[0],
     },
     coachNote: {
       title: 'Great progress this week!',
-      message: 'Your sugar intake has decreased by 18% compared to last week. You\'re making excellent choices by scanning more whole foods and avoiding ultra-processed options. Keep focusing on reading labels - it\'s clearly working!',
-      type: 'positive'
-    }
+      message:
+        "Your sugar intake has decreased by 18% compared to last week. You're making excellent choices by scanning more whole foods and avoiding ultra-processed options. Keep focusing on reading labels - it's clearly working!",
+      type: 'positive',
+    },
   };
 }

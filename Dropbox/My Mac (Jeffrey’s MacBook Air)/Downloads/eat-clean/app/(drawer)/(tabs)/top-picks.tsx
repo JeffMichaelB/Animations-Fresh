@@ -1,13 +1,14 @@
+import Header from 'components/Header';
+import Icon from 'components/Icon';
+import ThemedScroller from 'components/ThemeScroller';
+import ThemedText from 'components/ThemedText';
+import { router } from 'expo-router';
 import React, { useState, useEffect } from 'react';
 import { View, FlatList, Dimensions } from 'react-native';
-import ThemedText from 'components/ThemedText';
-import ThemedScroller from 'components/ThemeScroller';
-import Icon from 'components/Icon';
-import Header from 'components/Header';
-import { router } from 'expo-router';
-import Section from '@/components/layout/Section';
+
 import Avatar from '@/components/Avatar';
 import { Chip } from '@/components/Chip';
+import Section from '@/components/layout/Section';
 import { SwapCard } from '@/components/product/SwapCard';
 import { getTopByCategory, TOP_PICK_CATEGORIES, TopPickCategory } from '@/lib/api';
 import { Product, Swap } from '@/lib/mock';
@@ -15,7 +16,7 @@ import { Product, Swap } from '@/lib/mock';
 const { width } = Dimensions.get('window');
 const CARD_MARGIN = 8;
 const CARDS_PER_ROW = 2;
-const CARD_WIDTH = (width - (CARD_MARGIN * (CARDS_PER_ROW + 1)) - 32) / CARDS_PER_ROW; // 32px for padding
+const CARD_WIDTH = (width - CARD_MARGIN * (CARDS_PER_ROW + 1) - 32) / CARDS_PER_ROW; // 32px for padding
 
 export default function TopPicksScreen() {
   const [selectedCategory, setSelectedCategory] = useState<TopPickCategory>('Yogurt');
@@ -55,21 +56,21 @@ export default function TopPicksScreen() {
     confidenceScore: (85 + Math.random() * 15) / 100, // 0.85-1.0 confidence
     estimatedSavings: {
       cost: Math.floor(Math.random() * 3) + 1,
-      calories: Math.floor(Math.random() * 50) + 20
-    }
+      calories: Math.floor(Math.random() * 50) + 20,
+    },
   });
 
   const renderProductCard = ({ item, index }: { item: Product; index: number }) => {
     const swap = createSwapFromProduct(item);
     const isLeftColumn = index % 2 === 0;
-    
+
     return (
-      <View 
-        style={{ 
-          width: CARD_WIDTH, 
+      <View
+        style={{
+          width: CARD_WIDTH,
           marginLeft: isLeftColumn ? CARD_MARGIN : CARD_MARGIN / 2,
           marginRight: isLeftColumn ? CARD_MARGIN / 2 : CARD_MARGIN,
-          marginBottom: CARD_MARGIN
+          marginBottom: CARD_MARGIN,
         }}
       >
         <SwapCard
@@ -87,8 +88,10 @@ export default function TopPicksScreen() {
       <>
         <Header
           title="Top Picks"
-          className='bg-secondary'
-          leftComponent={<Avatar src={require('@/assets/img/user-3.jpg')} size="sm" link="/screens/profile" />}
+          className="bg-secondary"
+          leftComponent={
+            <Avatar src={require('@/assets/img/user-3.jpg')} size="sm" link="/screens/profile" />
+          }
         />
         <View className="flex-1 justify-center items-center">
           <ThemedText className="text-gray-500">Loading top products...</ThemedText>
@@ -101,13 +104,21 @@ export default function TopPicksScreen() {
     <>
       <Header
         title="Top Picks"
-        className='bg-secondary'
-        leftComponent={<Avatar src={require('@/assets/img/user-3.jpg')} size="sm" link="/screens/profile" />}
+        className="bg-secondary"
+        leftComponent={
+          <Avatar src={require('@/assets/img/user-3.jpg')} size="sm" link="/screens/profile" />
+        }
         rightComponents={[
-          <Icon key="search" name="Search" size={24} className="text-light-text dark:text-dark-text" onPress={() => router.push('/')} />
+          <Icon
+            key="search"
+            name="Search"
+            size={24}
+            className="text-light-text dark:text-dark-text"
+            onPress={() => router.push('/')}
+          />,
         ]}
       />
-      
+
       <ThemedScroller className="flex-1">
         {/* Category Selection */}
         <Section title="Categories" className="mt-4 mb-2">
@@ -135,9 +146,9 @@ export default function TopPicksScreen() {
         </Section>
 
         {/* Top Products Grid */}
-        <Section 
-          title={`Best ${selectedCategory}`} 
-          subtitle={`Top-rated products sorted by health score`}
+        <Section
+          title={`Best ${selectedCategory}`}
+          subtitle="Top-rated products sorted by health score"
           className="mt-6"
         >
           {topProducts.length === 0 ? (
@@ -163,7 +174,7 @@ export default function TopPicksScreen() {
             />
           )}
         </Section>
-        
+
         {/* Explanation */}
         <View className="mt-6 mb-8 mx-4 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-xl">
           <View className="flex-row items-center mb-2">
@@ -173,11 +184,11 @@ export default function TopPicksScreen() {
             </ThemedText>
           </View>
           <ThemedText className="text-sm text-blue-700 dark:text-blue-300">
-            Products are ranked by their health score, which considers nutritional value, ingredient quality, and absence of harmful additives.
+            Products are ranked by their health score, which considers nutritional value, ingredient
+            quality, and absence of harmful additives.
           </ThemedText>
         </View>
       </ThemedScroller>
     </>
   );
 }
-

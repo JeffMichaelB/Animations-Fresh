@@ -9,12 +9,12 @@ export type ThemedFlatListProps<T> = FlatListProps<T> & {
 // Use forwardRef to properly handle refs
 function ThemedFlatListInner<T>(
   { className, ...props }: ThemedFlatListProps<T>,
-  ref: React.Ref<FlatList<T>>
+  ref: React.Ref<FlatList<T>>,
 ) {
   return (
     <FlatList
-      bounces={true}
-      overScrollMode='never'
+      bounces
+      overScrollMode="never"
       ref={ref}
       showsVerticalScrollIndicator={false}
       className={`bg-background dark:bg-dark-primary flex-1 px-global ${className || ''}`}
@@ -25,7 +25,7 @@ function ThemedFlatListInner<T>(
 
 // Create the forwardRef component with proper typing
 const ThemedFlatList = forwardRef(ThemedFlatListInner) as <T>(
-  props: ThemedFlatListProps<T> & { ref?: React.Ref<FlatList<T>> }
+  props: ThemedFlatListProps<T> & { ref?: React.Ref<FlatList<T>> },
 ) => React.ReactElement;
 
 export default ThemedFlatList;

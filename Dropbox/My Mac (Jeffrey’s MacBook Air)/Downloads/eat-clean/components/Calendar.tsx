@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { View, StyleProp, ViewStyle, TouchableOpacity } from 'react-native';
-import useThemeColors from '@/app/contexts/ThemeColors';
-import ThemedText from './ThemedText';
+
 import Icon from './Icon';
+import ThemedText from './ThemedText';
+
+import useThemeColors from '@/app/contexts/ThemeColors';
 
 interface ThemedCalendarProps {
   onDateChange: (date: Date) => void;
@@ -22,9 +24,7 @@ export const ThemedCalendar: React.FC<ThemedCalendarProps> = ({
   minDate = '1900-01-01',
 }) => {
   const colors = useThemeColors();
-  const [selectedDate, setSelectedDate] = useState(
-    initialDate.toISOString().split('T')[0]
-  );
+  const [selectedDate, setSelectedDate] = useState(initialDate.toISOString().split('T')[0]);
 
   const handleDatePress = () => {
     // Simple date selection placeholder
@@ -35,13 +35,11 @@ export const ThemedCalendar: React.FC<ThemedCalendarProps> = ({
 
   return (
     <View className={`rounded-2xl overflow-hidden ${className}`} style={style}>
-      <View 
+      <View
         style={{ backgroundColor: colors.secondary, borderColor: colors.border, borderWidth: 1 }}
         className="p-6 items-center"
       >
-        <ThemedText className="text-lg font-semibold mb-4">
-          Calendar Placeholder
-        </ThemedText>
+        <ThemedText className="text-lg font-semibold mb-4">Calendar Placeholder</ThemedText>
         <ThemedText className="text-sm text-center mb-4 opacity-70">
           Selected: {new Date(selectedDate).toLocaleDateString()}
         </ThemedText>
@@ -50,13 +48,11 @@ export const ThemedCalendar: React.FC<ThemedCalendarProps> = ({
           className="px-4 py-2 rounded-lg"
           style={{ backgroundColor: colors.highlight }}
         >
-          <ThemedText style={{ color: colors.invert }}>
-            Select Today
-          </ThemedText>
+          <ThemedText style={{ color: colors.invert }}>Select Today</ThemedText>
         </TouchableOpacity>
       </View>
     </View>
   );
 };
 
-export default ThemedCalendar; 
+export default ThemedCalendar;

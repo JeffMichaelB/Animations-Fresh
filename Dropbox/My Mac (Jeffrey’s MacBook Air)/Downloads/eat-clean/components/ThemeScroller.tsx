@@ -6,20 +6,17 @@ interface ThemedScrollerProps extends ScrollViewProps {
   children: React.ReactNode;
 }
 
-export default function ThemedScroller({ 
-  className = '', 
-  children, 
+export default function ThemedScroller({
+  className = '',
+  children,
   contentContainerStyle,
-  ...props 
+  ...props
 }: ThemedScrollerProps) {
   return (
     <ScrollView
       className={`px-global bg-background ${className}`}
       bounces={false}
-      contentContainerStyle={[
-        { flexGrow: 1 },
-        contentContainerStyle
-      ]}
+      contentContainerStyle={[{ flexGrow: 1 }, contentContainerStyle]}
       showsVerticalScrollIndicator={false}
       {...props}
     >

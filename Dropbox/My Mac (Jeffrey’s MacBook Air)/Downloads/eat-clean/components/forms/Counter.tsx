@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { View, Pressable, Text, StyleProp, ViewStyle } from 'react-native';
+
 import ThemedText from '../ThemedText';
 
 interface CounterProps {
@@ -12,17 +13,17 @@ interface CounterProps {
   style?: StyleProp<ViewStyle>;
 }
 
-export default function Counter({ 
-  label, 
-  value: controlledValue, 
-  onChange, 
-  min = 0, 
+export default function Counter({
+  label,
+  value: controlledValue,
+  onChange,
+  min = 0,
   max = 99,
   className,
-  style
+  style,
 }: CounterProps) {
   const [internalValue, setInternalValue] = useState<number | undefined>(undefined);
-  
+
   // Handle controlled and uncontrolled modes
   const isControlled = controlledValue !== undefined;
   const value = isControlled ? controlledValue : internalValue;
@@ -55,20 +56,20 @@ export default function Counter({
       <View className="w-full flex-row items-center justify-between">
         <ThemedText className="text-base flex-1">{label}</ThemedText>
         <View className="flex-row min-w-[140px] justify-between p-1 items-center bg-secondary rounded-full  overflow-hidden">
-          <Pressable 
+          <Pressable
             onPress={decrement}
             className="w-8 h-8 bg-background  rounded-full items-center justify-center"
           >
             <ThemedText className="text-lg">-</ThemedText>
           </Pressable>
-          
+
           <View className="items-center justify-center px-4">
             <ThemedText className="text-base font-medium">
               {value === undefined ? 'Any' : value}
             </ThemedText>
           </View>
 
-          <Pressable 
+          <Pressable
             onPress={increment}
             className="w-8 h-8 bg-background rounded-full items-center justify-center"
           >
@@ -78,4 +79,4 @@ export default function Counter({
       </View>
     </View>
   );
-} 
+}

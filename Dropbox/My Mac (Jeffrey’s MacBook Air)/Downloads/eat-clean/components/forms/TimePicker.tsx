@@ -1,12 +1,14 @@
+import DateTimePicker from '@react-native-community/datetimepicker';
 import React, { useState, useRef, useEffect } from 'react';
 import { View, TouchableOpacity, Platform, Animated, Pressable } from 'react-native';
 import Modal from 'react-native-modal';
-import DateTimePicker from '@react-native-community/datetimepicker';
+
+import { InputVariant } from './Input';
+
 import useThemeColors from '@/app/contexts/ThemeColors';
-import ThemedText from '@/components/ThemedText';
 import { Button } from '@/components/Button';
 import Icon from '@/components/Icon';
-import { InputVariant } from './Input';
+import ThemedText from '@/components/ThemedText';
 
 interface TimePickerProps {
   value?: Date;
@@ -40,7 +42,7 @@ export const TimePicker: React.FC<TimePickerProps> = ({
   useEffect(() => {
     if (variant !== 'classic') {
       Animated.timing(animatedLabelValue, {
-        toValue: (isFocused || value) ? 1 : 0,
+        toValue: isFocused || value ? 1 : 0,
         duration: 200,
         useNativeDriver: false,
       }).start();
@@ -101,7 +103,7 @@ export const TimePicker: React.FC<TimePickerProps> = ({
     return date.toLocaleTimeString([], {
       hour: 'numeric',
       minute: '2-digit',
-      hour12: !is24Hour
+      hour12: !is24Hour,
     });
   };
 
@@ -114,17 +116,21 @@ export const TimePicker: React.FC<TimePickerProps> = ({
           onBackdropPress={hideTimePicker}
           style={{ margin: 0, justifyContent: 'flex-end' }}
         >
-          <View style={{ backgroundColor: colors.bg }} className="rounded-t-xl items-center justify-center w-full">
-            <View style={{ borderBottomColor: colors.border }} className="flex-row justify-between items-center p-4 border-b w-full">
+          <View
+            style={{ backgroundColor: colors.bg }}
+            className="rounded-t-xl items-center justify-center w-full"
+          >
+            <View
+              style={{ borderBottomColor: colors.border }}
+              className="flex-row justify-between items-center p-4 border-b w-full"
+            >
               <Button
                 title="Cancel"
                 variant="ghost"
                 onPress={hideTimePicker}
                 textClassName="text-base font-normal"
               />
-              <ThemedText className="text-lg font-medium">
-                {label || 'Select Time'}
-              </ThemedText>
+              <ThemedText className="text-lg font-medium">{label || 'Select Time'}</ThemedText>
               <Button
                 title="Done"
                 variant="ghost"
@@ -145,14 +151,16 @@ export const TimePicker: React.FC<TimePickerProps> = ({
         </Modal>
       );
     } else {
-      return isTimePickerVisible && (
-        <DateTimePicker
-          value={value || new Date()}
-          mode="time"
-          is24Hour={is24Hour}
-          display="default"
-          onChange={handleTimeChange}
-        />
+      return (
+        isTimePickerVisible && (
+          <DateTimePicker
+            value={value || new Date()}
+            mode="time"
+            is24Hour={is24Hour}
+            display="default"
+            onChange={handleTimeChange}
+          />
+        )
       );
     }
   };
@@ -161,7 +169,9 @@ export const TimePicker: React.FC<TimePickerProps> = ({
     return (
       <View className={`mb-global relative ${containerClassName}`}>
         {label && (
-          <ThemedText className="mb-2 font-medium absolute top-2 left-3 text-xs text-text opacity-60">{label}</ThemedText>
+          <ThemedText className="mb-2 font-medium absolute top-2 left-3 text-xs text-text opacity-60">
+            {label}
+          </ThemedText>
         )}
         <TouchableOpacity
           onPress={showTimePicker}
@@ -178,9 +188,7 @@ export const TimePicker: React.FC<TimePickerProps> = ({
         <Pressable className="absolute right-3 top-[18px] z-10">
           <Icon name="Clock" size={20} color={colors.text} />
         </Pressable>
-        {error && (
-          <ThemedText className="text-red-500 text-xs mt-1">{error}</ThemedText>
-        )}
+        {error && <ThemedText className="text-red-500 text-xs mt-1">{error}</ThemedText>}
         {renderTimePicker()}
       </View>
     );
@@ -189,9 +197,7 @@ export const TimePicker: React.FC<TimePickerProps> = ({
   if (variant === 'classic') {
     return (
       <View className={`mb-global relative ${containerClassName}`} style={{ position: 'relative' }}>
-        {label && (
-          <ThemedText className="mb-2 font-medium">{label}</ThemedText>
-        )}
+        {label && <ThemedText className="mb-2 font-medium">{label}</ThemedText>}
         <View className="relative">
           <TouchableOpacity
             onPress={showTimePicker}
@@ -211,9 +217,7 @@ export const TimePicker: React.FC<TimePickerProps> = ({
             <Icon name="Clock" size={20} color={colors.text} />
           </Pressable>
         </View>
-        {error && (
-          <ThemedText className="text-red-500 text-xs mt-1">{error}</ThemedText>
-        )}
+        {error && <ThemedText className="text-red-500 text-xs mt-1">{error}</ThemedText>}
         {renderTimePicker()}
       </View>
     );
@@ -223,27 +227,29 @@ export const TimePicker: React.FC<TimePickerProps> = ({
     return (
       <View className={`mb-global relative ${containerClassName}`} style={{ position: 'relative' }}>
         <View className="relative">
-          <Pressable className='px-0 bg-secondary z-40' onPress={showTimePicker}>
+          <Pressable className="px-0 bg-secondary z-40" onPress={showTimePicker}>
             <Animated.Text
-              style={[{
-                top: animatedLabelValue.interpolate({
-                  inputRange: [0, 1],
-                  outputRange: [16, -8],
-                }),
-                fontSize: animatedLabelValue.interpolate({
-                  inputRange: [0, 1],
-                  outputRange: [16, 12],
-                }),
-                color: animatedLabelValue.interpolate({
-                  inputRange: [0, 1],
-                  outputRange: [colors.placeholder, colors.text],
-                }),
-                left: 0,
-                paddingHorizontal: 0,
-                position: 'absolute',
-                zIndex: 50,
-                backgroundColor: colors.bg,
-              }]}
+              style={[
+                {
+                  top: animatedLabelValue.interpolate({
+                    inputRange: [0, 1],
+                    outputRange: [16, -8],
+                  }),
+                  fontSize: animatedLabelValue.interpolate({
+                    inputRange: [0, 1],
+                    outputRange: [16, 12],
+                  }),
+                  color: animatedLabelValue.interpolate({
+                    inputRange: [0, 1],
+                    outputRange: [colors.placeholder, colors.text],
+                  }),
+                  left: 0,
+                  paddingHorizontal: 0,
+                  position: 'absolute',
+                  zIndex: 50,
+                  backgroundColor: colors.bg,
+                },
+              ]}
               className="text-black dark:text-white"
             >
               {label}
@@ -270,9 +276,7 @@ export const TimePicker: React.FC<TimePickerProps> = ({
           </Pressable>
         </View>
 
-        {error && (
-          <ThemedText className="text-red-500 text-xs mt-1">{error}</ThemedText>
-        )}
+        {error && <ThemedText className="text-red-500 text-xs mt-1">{error}</ThemedText>}
         {renderTimePicker()}
       </View>
     );
@@ -281,14 +285,11 @@ export const TimePicker: React.FC<TimePickerProps> = ({
   return (
     <View className={`mb-8 relative ${containerClassName}`}>
       <Pressable
-        className='z-40 px-1 bg-background'
+        className="z-40 px-1 bg-background"
         style={{ position: 'absolute', left: -6, top: 0 }}
         onPress={showTimePicker}
       >
-        <Animated.Text
-          style={[labelStyle]}
-          className="bg-background text-text"
-        >
+        <Animated.Text style={[labelStyle]} className="bg-background text-text">
           {label}
         </Animated.Text>
       </Pressable>
@@ -312,10 +313,8 @@ export const TimePicker: React.FC<TimePickerProps> = ({
         <Icon name="Clock" size={20} color={colors.text} />
       </Pressable>
 
-      {error && (
-        <ThemedText className="text-red-500 text-xs mt-1">{error}</ThemedText>
-      )}
+      {error && <ThemedText className="text-red-500 text-xs mt-1">{error}</ThemedText>}
       {renderTimePicker()}
     </View>
   );
-}; 
+};

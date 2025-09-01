@@ -1,12 +1,13 @@
+import { router, useLocalSearchParams } from 'expo-router';
 import React, { useState, useEffect } from 'react';
 import { View, Image, TouchableOpacity, ScrollView } from 'react-native';
-import ThemedText from '@/components/ThemedText';
-import ThemedScroller from '@/components/ThemeScroller';
-import Header from '@/components/Header';
+
 import { Button } from '@/components/Button';
+import Header from '@/components/Header';
 import Icon from '@/components/Icon';
+import ThemedScroller from '@/components/ThemeScroller';
+import ThemedText from '@/components/ThemedText';
 import Section from '@/components/layout/Section';
-import { router, useLocalSearchParams } from 'expo-router';
 
 interface ParsedData {
   nutrition: {
@@ -44,8 +45,8 @@ export default function ReviewScreen() {
 
   const simulateOCRProcessing = async () => {
     // Simulate processing delay
-    await new Promise(resolve => setTimeout(resolve, 2000));
-    
+    await new Promise((resolve) => setTimeout(resolve, 2000));
+
     // Mock parsed data
     const mockData: ParsedData = {
       nutrition: {
@@ -62,7 +63,7 @@ export default function ReviewScreen() {
         vitaminD: '0mcg',
         calcium: '150mg',
         iron: '1.8mg',
-        potassium: '240mg'
+        potassium: '240mg',
       },
       ingredients: [
         'Whole grain wheat flour',
@@ -79,11 +80,11 @@ export default function ReviewScreen() {
         'Grain vinegar',
         'Citric acid',
         'Potassium iodate',
-        'Enzyme'
+        'Enzyme',
       ],
       servingSize: '2 slices (57g)',
       servingsPerContainer: '11',
-      confidence: 87
+      confidence: 87,
     };
 
     setParsedData(mockData);
@@ -105,7 +106,7 @@ export default function ReviewScreen() {
   };
 
   const renderNutritionItem = (label: string, value: string, key: string) => (
-    <TouchableOpacity 
+    <TouchableOpacity
       key={key}
       onPress={() => handleEdit(key)}
       className="flex-row justify-between items-center py-2 border-b border-border"
@@ -158,9 +159,7 @@ export default function ReviewScreen() {
             <View className="flex-1 justify-center items-center py-12">
               <View className="items-center">
                 <Icon name="Zap" size={48} className="mb-4 text-amber-500" />
-                <ThemedText className="text-lg font-semibold mb-2">
-                  Processing Image...
-                </ThemedText>
+                <ThemedText className="text-lg font-semibold mb-2">Processing Image...</ThemedText>
                 <ThemedText className="text-gray-500 text-center">
                   Extracting nutrition facts and ingredients using OCR
                 </ThemedText>
@@ -171,7 +170,11 @@ export default function ReviewScreen() {
               {/* Confidence Score */}
               <View className="mb-6 bg-green-50 dark:bg-green-900/20 p-4 rounded-xl">
                 <View className="flex-row items-center">
-                  <Icon name="CheckCircle" size={20} className="mr-3 text-green-600 dark:text-green-400" />
+                  <Icon
+                    name="CheckCircle"
+                    size={20}
+                    className="mr-3 text-green-600 dark:text-green-400"
+                  />
                   <View className="flex-1">
                     <ThemedText className="font-semibold text-green-800 dark:text-green-200">
                       Processing Complete
@@ -187,7 +190,11 @@ export default function ReviewScreen() {
               <Section title="Serving Information" className="mb-6">
                 <View className="bg-secondary rounded-lg p-4">
                   {renderNutritionItem('Serving Size', parsedData.servingSize, 'servingSize')}
-                  {renderNutritionItem('Servings Per Container', parsedData.servingsPerContainer, 'servingsPerContainer')}
+                  {renderNutritionItem(
+                    'Servings Per Container',
+                    parsedData.servingsPerContainer,
+                    'servingsPerContainer',
+                  )}
                 </View>
               </Section>
 
@@ -196,12 +203,28 @@ export default function ReviewScreen() {
                 <View className="bg-secondary rounded-lg p-4">
                   {renderNutritionItem('Calories', parsedData.nutrition.calories, 'calories')}
                   {renderNutritionItem('Total Fat', parsedData.nutrition.totalFat, 'totalFat')}
-                  {renderNutritionItem('Saturated Fat', parsedData.nutrition.saturatedFat, 'saturatedFat')}
+                  {renderNutritionItem(
+                    'Saturated Fat',
+                    parsedData.nutrition.saturatedFat,
+                    'saturatedFat',
+                  )}
                   {renderNutritionItem('Trans Fat', parsedData.nutrition.transFat, 'transFat')}
-                  {renderNutritionItem('Cholesterol', parsedData.nutrition.cholesterol, 'cholesterol')}
+                  {renderNutritionItem(
+                    'Cholesterol',
+                    parsedData.nutrition.cholesterol,
+                    'cholesterol',
+                  )}
                   {renderNutritionItem('Sodium', parsedData.nutrition.sodium, 'sodium')}
-                  {renderNutritionItem('Total Carbohydrates', parsedData.nutrition.totalCarbs, 'totalCarbs')}
-                  {renderNutritionItem('Dietary Fiber', parsedData.nutrition.dietaryFiber, 'dietaryFiber')}
+                  {renderNutritionItem(
+                    'Total Carbohydrates',
+                    parsedData.nutrition.totalCarbs,
+                    'totalCarbs',
+                  )}
+                  {renderNutritionItem(
+                    'Dietary Fiber',
+                    parsedData.nutrition.dietaryFiber,
+                    'dietaryFiber',
+                  )}
                   {renderNutritionItem('Sugars', parsedData.nutrition.sugars, 'sugars')}
                   {renderNutritionItem('Protein', parsedData.nutrition.protein, 'protein')}
                   {renderNutritionItem('Vitamin D', parsedData.nutrition.vitaminD, 'vitaminD')}
@@ -244,10 +267,15 @@ export default function ReviewScreen() {
               {/* Info Note */}
               <View className="mt-6 bg-blue-50 dark:bg-blue-900/20 p-4 rounded-xl">
                 <View className="flex-row items-start">
-                  <Icon name="Info" size={16} className="mr-2 mt-0.5 text-blue-600 dark:text-blue-400" />
+                  <Icon
+                    name="Info"
+                    size={16}
+                    className="mr-2 mt-0.5 text-blue-600 dark:text-blue-400"
+                  />
                   <View className="flex-1">
                     <ThemedText className="text-sm text-blue-700 dark:text-blue-300">
-                      This information will be used to calculate the product's health score and provide personalized recommendations.
+                      This information will be used to calculate the product's health score and
+                      provide personalized recommendations.
                     </ThemedText>
                   </View>
                 </View>
@@ -258,9 +286,7 @@ export default function ReviewScreen() {
             <View className="flex-1 justify-center items-center py-12">
               <View className="items-center">
                 <Icon name="AlertCircle" size={48} className="mb-4 text-red-500" />
-                <ThemedText className="text-lg font-semibold mb-2">
-                  Processing Failed
-                </ThemedText>
+                <ThemedText className="text-lg font-semibold mb-2">Processing Failed</ThemedText>
                 <ThemedText className="text-gray-500 text-center mb-6">
                   Unable to extract text from the image. Please try again with a clearer photo.
                 </ThemedText>

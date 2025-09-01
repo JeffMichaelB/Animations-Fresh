@@ -8,14 +8,9 @@ interface ToggleProps {
   className?: string;
 }
 
-const Toggle: React.FC<ToggleProps> = ({
-  value,
-  onChange,
-  disabled = false,
-  className = ''
-}) => {
+const Toggle: React.FC<ToggleProps> = ({ value, onChange, disabled = false, className = '' }) => {
   const [isActive, setIsActive] = useState(value ?? false);
-  const slideAnim = useRef(new Animated.Value(value ?? false ? 1 : 0)).current;
+  const slideAnim = useRef(new Animated.Value((value ?? false) ? 1 : 0)).current;
 
   // Handle controlled and uncontrolled modes
   const isControlled = value !== undefined;
@@ -34,7 +29,7 @@ const Toggle: React.FC<ToggleProps> = ({
       toValue: newValue ? 1 : 0,
       useNativeDriver: true,
       bounciness: 4,
-      speed: 12
+      speed: 12,
     }).start();
   };
 
@@ -48,12 +43,14 @@ const Toggle: React.FC<ToggleProps> = ({
       />
       <Animated.View
         style={{
-          transform: [{
-            translateX: slideAnim.interpolate({
-              inputRange: [0, 1],
-              outputRange: [2, 21]
-            })
-          }]
+          transform: [
+            {
+              translateX: slideAnim.interpolate({
+                inputRange: [0, 1],
+                outputRange: [2, 21],
+              }),
+            },
+          ],
         }}
         className="w-6 h-6 bg-white rounded-full shadow-sm my-0.5"
       />

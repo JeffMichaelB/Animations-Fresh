@@ -1,10 +1,11 @@
+import * as Location from 'expo-location';
+import { router } from 'expo-router';
 import React from 'react';
 import { View } from 'react-native';
-import { router } from 'expo-router';
-import * as Location from 'expo-location';
-import ThemedText from '@/components/ThemedText';
+
 import { Button } from '@/components/Button';
 import Icon from '@/components/Icon';
+import ThemedText from '@/components/ThemedText';
 
 export default function LocationPermissionScreen() {
   const handleAllowLocation = async () => {
@@ -21,7 +22,7 @@ export default function LocationPermissionScreen() {
   return (
     <View className="flex-1 bg-background dark:bg-dark-primary p-6">
       <View className="flex-1 items-center justify-center">
-      <Icon name="MapPinned" size={80} strokeWidth={0.7} />
+        <Icon name="MapPinned" size={80} strokeWidth={0.7} />
         <ThemedText className="text-3xl font-bold text-center mb-4 mt-8">
           Enable Location
         </ThemedText>
@@ -29,19 +30,10 @@ export default function LocationPermissionScreen() {
           Allow access to your location to find nearby properties and get accurate recommendations
         </ThemedText>
       </View>
-      
+
       <View className="gap-4">
-        <Button
-          title="Allow Location Access"
-          onPress={handleAllowLocation}
-          size="large"
-        />
-        <Button
-          title="Skip for Now"
-          onPress={handleSkip}
-          variant="ghost"
-          size="large"
-        />
+        <Button title="Allow Location Access" onPress={handleAllowLocation} size="large" />
+        <Button title="Skip for Now" onPress={handleSkip} variant="ghost" size="large" />
       </View>
     </View>
   );

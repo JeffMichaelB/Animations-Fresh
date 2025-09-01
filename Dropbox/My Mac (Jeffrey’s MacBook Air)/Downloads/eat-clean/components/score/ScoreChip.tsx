@@ -1,6 +1,7 @@
 // components/score/ScoreChip.tsx
 import React from 'react';
 import { View, Text } from 'react-native';
+
 import { useThemeColors } from '../../app/contexts/ThemeColors';
 import ThemedText from '../ThemedText';
 
@@ -19,7 +20,7 @@ type Props = {
 function band(score: number) {
   const scoreColors = {
     great: { bg: '#10B981', text: '#FFFFFF' }, // emerald-500, white
-    good: { bg: '#0EA5E9', text: '#FFFFFF' }, // sky-500, white  
+    good: { bg: '#0EA5E9', text: '#FFFFFF' }, // sky-500, white
     limit: { bg: '#F59E0B', text: '#000000' }, // amber-500, black
     avoid: { bg: '#EF4444', text: '#FFFFFF' }, // rose-500, white
   };
@@ -40,17 +41,11 @@ export default function ScoreChip({ score, label, size = 'md', className }: Prop
   const colors = useThemeColors();
   const b = band(score);
   const resolvedLabel = label ?? b.label;
-  
+
   return (
     <View className={cn('flex-row items-center', className)}>
-      <View 
-        className={sizeMap[size]}
-        style={{ backgroundColor: b.colors.bg }}
-      >
-        <Text 
-          className="font-semibold"
-          style={{ color: b.colors.text }}
-        >
+      <View className={sizeMap[size]} style={{ backgroundColor: b.colors.bg }}>
+        <Text className="font-semibold" style={{ color: b.colors.text }}>
           {score}
           <Text style={{ color: b.colors.text, opacity: 0.8 }}> /100</Text>
         </Text>

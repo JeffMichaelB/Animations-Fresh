@@ -1,13 +1,15 @@
+import DateTimePicker from '@react-native-community/datetimepicker';
 import React, { useState, useRef, useEffect } from 'react';
 import { View, TouchableOpacity, Platform, Animated, Pressable } from 'react-native';
 import Modal from 'react-native-modal';
-import DateTimePicker from '@react-native-community/datetimepicker';
+
+import { InputVariant } from './Input';
+
 import useThemeColors from '@/app/contexts/ThemeColors';
-import { formatToYYYYMMDD } from '@/utils/date';
-import ThemedText from '@/components/ThemedText';
 import { Button } from '@/components/Button';
 import Icon from '@/components/Icon';
-import { InputVariant } from './Input';
+import ThemedText from '@/components/ThemedText';
+import { formatToYYYYMMDD } from '@/utils/date';
 
 interface DatePickerProps {
   value?: Date;
@@ -43,7 +45,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
   useEffect(() => {
     if (variant !== 'classic') {
       Animated.timing(animatedLabelValue, {
-        toValue: (isFocused || value) ? 1 : 0,
+        toValue: isFocused || value ? 1 : 0,
         duration: 200,
         useNativeDriver: false,
       }).start();
@@ -108,17 +110,21 @@ export const DatePicker: React.FC<DatePickerProps> = ({
           onBackdropPress={hideDatePicker}
           style={{ margin: 0, justifyContent: 'flex-end' }}
         >
-          <View style={{ backgroundColor: colors.bg }} className="rounded-t-xl items-center justify-center w-full">
-            <View style={{ borderBottomColor: colors.border }} className="flex-row justify-between items-center p-4 border-b w-full">
+          <View
+            style={{ backgroundColor: colors.bg }}
+            className="rounded-t-xl items-center justify-center w-full"
+          >
+            <View
+              style={{ borderBottomColor: colors.border }}
+              className="flex-row justify-between items-center p-4 border-b w-full"
+            >
               <Button
                 title="Cancel"
                 variant="ghost"
                 onPress={hideDatePicker}
                 textClassName="text-base font-normal"
               />
-              <ThemedText className="text-lg font-medium">
-                {label || 'Select Date'}
-              </ThemedText>
+              <ThemedText className="text-lg font-medium">{label || 'Select Date'}</ThemedText>
               <Button
                 title="Done"
                 variant="ghost"
@@ -140,15 +146,17 @@ export const DatePicker: React.FC<DatePickerProps> = ({
         </Modal>
       );
     } else {
-      return isDatePickerVisible && (
-        <DateTimePicker
-          value={value || new Date()}
-          mode="date"
-          display="default"
-          onChange={handleDateChange}
-          maximumDate={maxDate}
-          minimumDate={minDate}
-        />
+      return (
+        isDatePickerVisible && (
+          <DateTimePicker
+            value={value || new Date()}
+            mode="date"
+            display="default"
+            onChange={handleDateChange}
+            maximumDate={maxDate}
+            minimumDate={minDate}
+          />
+        )
       );
     }
   };
@@ -158,7 +166,9 @@ export const DatePicker: React.FC<DatePickerProps> = ({
     return (
       <View className={`mb-global relative ${containerClassName}`}>
         {label && (
-          <ThemedText className="mb-2 font-medium absolute top-2 left-3 text-xs text-text opacity-60">{label}</ThemedText>
+          <ThemedText className="mb-2 font-medium absolute top-2 left-3 text-xs text-text opacity-60">
+            {label}
+          </ThemedText>
         )}
         <TouchableOpacity
           onPress={showDatePicker}
@@ -175,9 +185,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
         <Pressable className="absolute right-3 top-[18px] z-10">
           <Icon name="Calendar" size={20} color={colors.text} />
         </Pressable>
-        {error && (
-          <ThemedText className="text-red-500 text-xs mt-1">{error}</ThemedText>
-        )}
+        {error && <ThemedText className="text-red-500 text-xs mt-1">{error}</ThemedText>}
         {renderDatePicker()}
       </View>
     );
@@ -187,9 +195,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
   if (variant === 'classic') {
     return (
       <View className={`mb-global relative ${containerClassName}`} style={{ position: 'relative' }}>
-        {label && (
-          <ThemedText className="mb-2 font-medium">{label}</ThemedText>
-        )}
+        {label && <ThemedText className="mb-2 font-medium">{label}</ThemedText>}
         <View className="relative">
           <TouchableOpacity
             onPress={showDatePicker}
@@ -201,17 +207,15 @@ export const DatePicker: React.FC<DatePickerProps> = ({
           >
             <View className="flex-1 justify-center">
               <ThemedText className={value ? 'text-text' : 'text-text opacity-60'}>
-              {value ? formatToYYYYMMDD(value) : placeholder}
-            </ThemedText>
+                {value ? formatToYYYYMMDD(value) : placeholder}
+              </ThemedText>
             </View>
           </TouchableOpacity>
           <Pressable className="absolute right-3 top-[18px] z-10">
             <Icon name="Calendar" size={20} color={colors.text} />
           </Pressable>
         </View>
-        {error && (
-          <ThemedText className="text-red-500 text-xs mt-1">{error}</ThemedText>
-        )}
+        {error && <ThemedText className="text-red-500 text-xs mt-1">{error}</ThemedText>}
         {renderDatePicker()}
       </View>
     );
@@ -222,27 +226,29 @@ export const DatePicker: React.FC<DatePickerProps> = ({
     return (
       <View className={`mb-global relative ${containerClassName}`} style={{ position: 'relative' }}>
         <View className="relative">
-          <Pressable className='px-0 bg-secondary z-40' onPress={showDatePicker}>
-            <Animated.Text 
-              style={[{
-                top: animatedLabelValue.interpolate({
-                  inputRange: [0, 1],
-                  outputRange: [16, -8],
-                }),
-                fontSize: animatedLabelValue.interpolate({
-                  inputRange: [0, 1],
-                  outputRange: [16, 12],
-                }),
-                color: animatedLabelValue.interpolate({
-                  inputRange: [0, 1],
-                  outputRange: [colors.placeholder, colors.text],
-                }),
-                left: 0,
-                paddingHorizontal: 0,
-                position: 'absolute',
-                zIndex: 50,
-                backgroundColor: colors.bg,
-              }]}
+          <Pressable className="px-0 bg-secondary z-40" onPress={showDatePicker}>
+            <Animated.Text
+              style={[
+                {
+                  top: animatedLabelValue.interpolate({
+                    inputRange: [0, 1],
+                    outputRange: [16, -8],
+                  }),
+                  fontSize: animatedLabelValue.interpolate({
+                    inputRange: [0, 1],
+                    outputRange: [16, 12],
+                  }),
+                  color: animatedLabelValue.interpolate({
+                    inputRange: [0, 1],
+                    outputRange: [colors.placeholder, colors.text],
+                  }),
+                  left: 0,
+                  paddingHorizontal: 0,
+                  position: 'absolute',
+                  zIndex: 50,
+                  backgroundColor: colors.bg,
+                },
+              ]}
               className="text-black dark:text-white"
             >
               {label}
@@ -259,8 +265,8 @@ export const DatePicker: React.FC<DatePickerProps> = ({
           >
             <View className="flex-1 justify-center">
               <ThemedText className={value ? 'text-text' : 'transparent'}>
-              {value ? formatToYYYYMMDD(value) : ''}
-            </ThemedText>
+                {value ? formatToYYYYMMDD(value) : ''}
+              </ThemedText>
             </View>
           </TouchableOpacity>
 
@@ -269,9 +275,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
           </Pressable>
         </View>
 
-        {error && (
-          <ThemedText className="text-red-500 text-xs mt-1">{error}</ThemedText>
-        )}
+        {error && <ThemedText className="text-red-500 text-xs mt-1">{error}</ThemedText>}
         {renderDatePicker()}
       </View>
     );
@@ -281,41 +285,36 @@ export const DatePicker: React.FC<DatePickerProps> = ({
   return (
     <View className={`mb-8 relative ${containerClassName}`}>
       <Pressable
-        className='z-40 px-1 bg-background'
+        className="z-40 px-1 bg-background"
         style={{ position: 'absolute', left: -6, top: 0 }}
         onPress={showDatePicker}
       >
-          <Animated.Text 
-            style={[labelStyle]} 
-          className="bg-background text-text"
-          >
-            {label}
-          </Animated.Text>
-        </Pressable>
+        <Animated.Text style={[labelStyle]} className="bg-background text-text">
+          {label}
+        </Animated.Text>
+      </Pressable>
 
-        <TouchableOpacity
-          onPress={showDatePicker}
+      <TouchableOpacity
+        onPress={showDatePicker}
         disabled={disabled}
         className={`border rounded-lg py-3 px-3 h-14 pr-10 text-text bg-transparent
           ${isFocused ? 'border-border' : 'border-border'}
           ${error ? 'border-red-500' : ''}
           ${disabled ? 'opacity-50' : ''}`}
-        >
+      >
         <View className="flex-1 justify-center">
           <ThemedText className={value ? 'text-text' : 'transparent'}>
             {value ? formatToYYYYMMDD(value) : ''}
           </ThemedText>
         </View>
-        </TouchableOpacity>
+      </TouchableOpacity>
 
-        <Pressable className="absolute right-3 top-[18px] z-10">
-          <Icon name="Calendar" size={20} color={colors.text} />
-        </Pressable>
+      <Pressable className="absolute right-3 top-[18px] z-10">
+        <Icon name="Calendar" size={20} color={colors.text} />
+      </Pressable>
 
-      {error && (
-        <ThemedText className="text-red-500 text-xs mt-1">{error}</ThemedText>
-      )}
+      {error && <ThemedText className="text-red-500 text-xs mt-1">{error}</ThemedText>}
       {renderDatePicker()}
     </View>
   );
-}; 
+};

@@ -1,12 +1,14 @@
+import { router } from 'expo-router';
 import React, { useState, useRef } from 'react';
 import { Pressable, View, Text } from 'react-native';
-import Icon from './Icon';
-import { Button } from './Button';
-import { useThemeColors } from '@/app/contexts/ThemeColors';
-import ActionSheetThemed from './ActionSheetThemed';
 import { ActionSheetRef } from 'react-native-actions-sheet';
+
+import ActionSheetThemed from './ActionSheetThemed';
+import { Button } from './Button';
+import Icon from './Icon';
 import ThemedText from './ThemedText';
-import { router } from 'expo-router';
+
+import { useThemeColors } from '@/app/contexts/ThemeColors';
 
 interface FavoriteProps {
   initialState?: boolean;
@@ -67,10 +69,7 @@ const Favorite: React.FC<FavoriteProps> = ({
         )}
       </Pressable>
 
-      <ActionSheetThemed
-        ref={actionSheetRef}
-        gestureEnabled
-      >
+      <ActionSheetThemed ref={actionSheetRef} gestureEnabled>
         <View className="p-4 pb-6">
           <ThemedText className="text-lg font-bold mt-4 mb-1 text-left">
             {isFavorite ? 'Added to Bookmarks' : 'Removed from Bookmarks'}
@@ -79,23 +78,18 @@ const Favorite: React.FC<FavoriteProps> = ({
           <ThemedText className="text-left mb-6">
             {isFavorite
               ? `${productName} has been added to your bookmarks.`
-              : `${productName} has been removed from your bookmarks.`
-            }
+              : `${productName} has been removed from your bookmarks.`}
           </ThemedText>
 
           <View className="flex-row w-full justify-center">
             {isFavorite && (
-              <Button
-                title="View Bookmarks"
-                className="flex-1"
-                onPress={handleViewFavorites}
-              />
+              <Button title="View Bookmarks" className="flex-1" onPress={handleViewFavorites} />
             )}
 
             <Button
               title="Continue Browsing"
               variant="outline"
-              className={isFavorite ? "ml-3 px-6" : "px-6"}
+              className={isFavorite ? 'ml-3 px-6' : 'px-6'}
               onPress={() => actionSheetRef.current?.hide()}
             />
           </View>
@@ -105,4 +99,4 @@ const Favorite: React.FC<FavoriteProps> = ({
   );
 };
 
-export default Favorite; 
+export default Favorite;

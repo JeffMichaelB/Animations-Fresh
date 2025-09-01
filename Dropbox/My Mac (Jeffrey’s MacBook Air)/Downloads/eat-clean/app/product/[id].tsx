@@ -1,22 +1,18 @@
 // app/product/[id].tsx
-import React, { useEffect, useState } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import React, { useEffect, useState } from 'react';
 import { Image, ScrollView, View, Text, TouchableOpacity } from 'react-native';
 
 // Reuse existing primitives from your template:
-import Card from '../../components/Card';
-import Section from '../../components/layout/Section';
-import ProgressBar from '../../components/ProgressBar';
-import ThemeTabs, { ThemeTab } from '../../components/ThemeTabs';
-import ThemeFlatList from '../../components/ThemeFlatList';
-import Header from '../../components/Header';
-import ThemedText from '../../components/ThemedText';
-import { shadowPresets } from '../../utils/useShadow';
 import { useThemeColors } from '../../app/contexts/ThemeColors';
-
+import Card from '../../components/Card';
+import Header from '../../components/Header';
+import ProgressBar from '../../components/ProgressBar';
+import ThemeFlatList from '../../components/ThemeFlatList';
+import ThemeTabs, { ThemeTab } from '../../components/ThemeTabs';
+import ThemedText from '../../components/ThemedText';
+import Section from '../../components/layout/Section';
 import ScoreChip from '../../components/score/ScoreChip';
-
-// Mock data helpers
 import {
   getProductById,
   getScore,
@@ -25,6 +21,9 @@ import {
   type ScoreSummary,
   type Swap,
 } from '../../lib/mocks';
+import { shadowPresets } from '../../utils/useShadow';
+
+// Mock data helpers
 
 export default function ProductDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -78,65 +77,70 @@ export default function ProductDetailScreen() {
             {product.brand} • {product.category}
           </ThemedText>
 
-        <View className="mt-4 flex-row items-center">
-          <ScoreChip score={score.final} label={score.label} />
+          <View className="mt-4 flex-row items-center">
+            <ScoreChip score={score.final} label={score.label} />
+          </View>
+
+          <View className="mt-3 flex-row flex-wrap">
+            {score.badges.map((b) => (
+              <View key={b} className="mr-2 mb-2 rounded-full bg-secondary px-3 py-1">
+                <ThemedText className="text-sm">{b}</ThemedText>
+              </View>
+            ))}
+          </View>
         </View>
 
-        <View className="mt-3 flex-row flex-wrap">
-          {score.badges.map((b) => (
-            <View key={b} className="mr-2 mb-2 rounded-full bg-secondary px-3 py-1">
-              <ThemedText className="text-sm">{b}</ThemedText>
-            </View>
-          ))}
-        </View>
-      </View>
-
-      {/* Image */}
-      <View className="mx-global mt-4 rounded-xl overflow-hidden bg-secondary" style={shadowPresets.medium}>
-        <Image
-          source={{ uri: product.image }}
-          resizeMode="cover"
-          style={{ width: '100%', height: 260 }}
-        />
-      </View>
-
-      {/* Why it matters */}
-      <Section title="Why it matters for kids 4–8" className="px-global mt-4">
-        <ThemedText className="text-base leading-6">
-          Balanced choice: protein and calcium support bones; moderate sugar to watch. Consider plain yogurt with fruit
-          for even less sugar.
-        </ThemedText>
-      </Section>
-
-      {/* Tabs */}
-      <View className="mt-4 px-global">
-        <ThemeTabs>
-          <ThemeTab name="Nutrition">
-            <NutritionPanel product={product} breakdown={score.breakdown} />
-          </ThemeTab>
-          <ThemeTab name="Additives">
-            <AdditivesPanel product={product} breakdown={score.breakdown} />
-          </ThemeTab>
-          <ThemeTab name="Organic/Safety">
-            <OrganicPanel product={product} breakdown={score.breakdown} />
-          </ThemeTab>
-          <ThemeTab name="Swaps">
-            <SwapsPanel swaps={swaps} onOpen={(pid) => router.push(`/product/${pid}`)} />
-          </ThemeTab>
-        </ThemeTabs>
-      </View>
-
-      {/* Compare CTA */}
-      <View className="px-global py-6">
-        <TouchableOpacity
-          className="rounded-xl px-4 py-3"
-          style={{ backgroundColor: colors.highlight }}
-          onPress={() => router.push(`/product/${product.id}/compare`)}
+        {/* Image */}
+        <View
+          className="mx-global mt-4 rounded-xl overflow-hidden bg-secondary"
+          style={shadowPresets.medium}
         >
-          <ThemedText className="text-center text-base font-semibold" style={{ color: 'white' }}>Compare</ThemedText>
-        </TouchableOpacity>
-      </View>
-    </ScrollView>
+          <Image
+            source={{ uri: product.image }}
+            resizeMode="cover"
+            style={{ width: '100%', height: 260 }}
+          />
+        </View>
+
+        {/* Why it matters */}
+        <Section title="Why it matters for kids 4–8" className="px-global mt-4">
+          <ThemedText className="text-base leading-6">
+            Balanced choice: protein and calcium support bones; moderate sugar to watch. Consider
+            plain yogurt with fruit for even less sugar.
+          </ThemedText>
+        </Section>
+
+        {/* Tabs */}
+        <View className="mt-4 px-global">
+          <ThemeTabs>
+            <ThemeTab name="Nutrition">
+              <NutritionPanel product={product} breakdown={score.breakdown} />
+            </ThemeTab>
+            <ThemeTab name="Additives">
+              <AdditivesPanel product={product} breakdown={score.breakdown} />
+            </ThemeTab>
+            <ThemeTab name="Organic/Safety">
+              <OrganicPanel product={product} breakdown={score.breakdown} />
+            </ThemeTab>
+            <ThemeTab name="Swaps">
+              <SwapsPanel swaps={swaps} onOpen={(pid) => router.push(`/product/${pid}`)} />
+            </ThemeTab>
+          </ThemeTabs>
+        </View>
+
+        {/* Compare CTA */}
+        <View className="px-global py-6">
+          <TouchableOpacity
+            className="rounded-xl px-4 py-3"
+            style={{ backgroundColor: colors.highlight }}
+            onPress={() => router.push(`/product/${product.id}/compare`)}
+          >
+            <ThemedText className="text-center text-base font-semibold" style={{ color: 'white' }}>
+              Compare
+            </ThemedText>
+          </TouchableOpacity>
+        </View>
+      </ScrollView>
     </>
   );
 }
@@ -147,7 +151,7 @@ function NutritionPanel({ product, breakdown }: { product: Product; breakdown: a
   const n = product.nutrition.perServing;
   const micros = product.nutrition.micros ?? {};
 
-  const rows: Array<{ label: string; value: string; pct?: number }> = [
+  const rows: { label: string; value: string; pct?: number }[] = [
     { label: 'Calories', value: `${n.energyKcal} kcal` },
     { label: 'Added Sugar', value: `${n.sugar_g} g`, pct: pctOf(n.sugar_g, 10) }, // arbitrary goal for mock
     { label: 'Sodium', value: `${n.sodium_mg} mg`, pct: pctOf(n.sodium_mg, 350) },
@@ -204,7 +208,10 @@ function NutritionPanel({ product, breakdown }: { product: Product; breakdown: a
         <View className="mt-2">
           <BreakdownRow label="Nutrition subtotal" value={`${breakdown.nutritional.subtotal}/55`} />
           <BreakdownRow label="Growth shield" value={`+${breakdown.nutritional.growth_shield}`} />
-          <BreakdownRow label="Micronutrient bonus" value={`+${breakdown.nutritional.micros_bonus}`} />
+          <BreakdownRow
+            label="Micronutrient bonus"
+            value={`+${breakdown.nutritional.micros_bonus}`}
+          />
         </View>
       </Section>
     </View>
@@ -225,7 +232,9 @@ function AdditivesPanel({ product, breakdown }: { product: Product; breakdown: a
             <View className="flex-row items-center justify-between">
               <View className="flex-row items-center">
                 <RiskDot risk={it.risk} />
-                <ThemedText className="ml-2 text-base font-semibold">{displayAdditive(product, it.code)}</ThemedText>
+                <ThemedText className="ml-2 text-base font-semibold">
+                  {displayAdditive(product, it.code)}
+                </ThemedText>
               </View>
               <ThemedText className="text-base opacity-70">-{it.penalty} pts</ThemedText>
             </View>
@@ -280,7 +289,10 @@ function SwapsPanel({ swaps, onOpen }: { swaps: Swap[]; onOpen: (id: string) => 
           <TouchableOpacity onPress={() => onOpen(item.id)} className="mb-3">
             <View className="p-4 rounded-xl bg-secondary">
               <View className="flex-row items-center">
-                <Image source={{ uri: item.image }} style={{ width: 64, height: 64, borderRadius: 8 }} />
+                <Image
+                  source={{ uri: item.image }}
+                  style={{ width: 64, height: 64, borderRadius: 8 }}
+                />
                 <View className="ml-3 flex-1">
                   <ThemedText className="text-base font-semibold">{item.name}</ThemedText>
                   <ThemedText className="text-sm opacity-70">{item.brand}</ThemedText>
@@ -313,19 +325,14 @@ function BreakdownRow({ label, value }: { label: string; value: string }) {
 
 function RiskDot({ risk }: { risk: 'low' | 'moderate' | 'high' }) {
   const colors = useThemeColors();
-  
+
   const riskColors = {
     low: '#10B981', // emerald-500
-    moderate: '#F59E0B', // amber-500  
+    moderate: '#F59E0B', // amber-500
     high: '#EF4444', // rose-500
   };
-  
-  return (
-    <View 
-      className="h-3 w-3 rounded-full" 
-      style={{ backgroundColor: riskColors[risk] }}
-    />
-  );
+
+  return <View className="h-3 w-3 rounded-full" style={{ backgroundColor: riskColors[risk] }} />;
 }
 
 function displayAdditive(product: Product, code: string) {

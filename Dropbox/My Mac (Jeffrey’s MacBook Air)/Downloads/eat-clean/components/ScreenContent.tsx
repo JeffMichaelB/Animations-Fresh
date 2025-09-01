@@ -6,7 +6,7 @@ type ScreenContentProps = {
   children?: React.ReactNode;
 };
 
-export const ScreenContent = ({ title, path, children} : ScreenContentProps) => {
+export const ScreenContent = ({ title, path, children }: ScreenContentProps) => {
   return (
     <View className="items-center flex-1 justify-cente">
       <Text className="text-xl font-bold">{title}</Text>

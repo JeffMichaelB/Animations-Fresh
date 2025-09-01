@@ -33,12 +33,12 @@ export type Product = {
     whole_grain_percent?: number;
     has_probiotics?: boolean;
   };
-  additives: Array<{
+  additives: {
     code: string; // e.g., "Red40"
     name: string; // "Red 40"
     risk: 'low' | 'moderate' | 'high';
     percentADI?: number; // 0.0-1.0 if known; undefined means unknown
-  }>;
+  }[];
 };
 
 export type ScoreBreakdown = {
@@ -53,7 +53,12 @@ export type ScoreBreakdown = {
     subtotal: number;
   };
   additives_processing: {
-    items: Array<{ code: string; risk: 'low' | 'moderate' | 'high'; percentADI?: number; penalty: number }>;
+    items: {
+      code: string;
+      risk: 'low' | 'moderate' | 'high';
+      percentADI?: number;
+      penalty: number;
+    }[];
     nova: number;
     subtotal: number;
   };
@@ -80,7 +85,7 @@ export type Swap = {
 export type WeeklyInsights = {
   avgSugarPerServing_g: number[];
   percentUltraProcessed: number; // 0..100
-  categoriesScanned: Array<{ label: string; value: number }>;
+  categoriesScanned: { label: string; value: number }[];
   coachNote: string;
 };
 
@@ -98,7 +103,14 @@ const PRODUCTS: Record<string, Product> = {
     isOrganic: true,
     packaging: ['BPA-free'],
     nutrition: {
-      perServing: { energyKcal: 110, sugar_g: 6, sodium_mg: 85, sat_fat_g: 1.5, protein_g: 6, fiber_g: 0 },
+      perServing: {
+        energyKcal: 110,
+        sugar_g: 6,
+        sodium_mg: 85,
+        sat_fat_g: 1.5,
+        protein_g: 6,
+        fiber_g: 0,
+      },
       micros: { calcium_dv: 30, vitD_dv: 30, iron_dv: 2, omega3_mg: 0 },
       fv_percent: 0,
       whole_grain_percent: 0,
@@ -116,7 +128,14 @@ const PRODUCTS: Record<string, Product> = {
     nova: 4,
     isOrganic: false,
     nutrition: {
-      perServing: { energyKcal: 180, sugar_g: 9, sodium_mg: 210, sat_fat_g: 0.5, protein_g: 4, fiber_g: 3 },
+      perServing: {
+        energyKcal: 180,
+        sugar_g: 9,
+        sodium_mg: 210,
+        sat_fat_g: 0.5,
+        protein_g: 4,
+        fiber_g: 3,
+      },
       micros: { iron_dv: 25, zinc_dv: 10, calcium_dv: 2 },
       whole_grain_percent: 51,
     },
@@ -132,7 +151,14 @@ const PRODUCTS: Record<string, Product> = {
     nova: 4,
     isOrganic: false,
     nutrition: {
-      perServing: { energyKcal: 90, sugar_g: 10, sodium_mg: 15, sat_fat_g: 0, protein_g: 1, fiber_g: 0 },
+      perServing: {
+        energyKcal: 90,
+        sugar_g: 10,
+        sodium_mg: 15,
+        sat_fat_g: 0,
+        protein_g: 1,
+        fiber_g: 0,
+      },
       micros: {},
       fv_percent: 0,
     },
@@ -151,7 +177,14 @@ const PRODUCTS: Record<string, Product> = {
     nova: 3,
     isOrganic: true,
     nutrition: {
-      perServing: { energyKcal: 90, sugar_g: 3, sodium_mg: 60, sat_fat_g: 1, protein_g: 9, fiber_g: 0 },
+      perServing: {
+        energyKcal: 90,
+        sugar_g: 3,
+        sodium_mg: 60,
+        sat_fat_g: 1,
+        protein_g: 9,
+        fiber_g: 0,
+      },
       micros: { calcium_dv: 20, vitD_dv: 10 },
       has_probiotics: true,
     },
@@ -167,7 +200,14 @@ const PRODUCTS: Record<string, Product> = {
     nova: 3,
     isOrganic: false,
     nutrition: {
-      perServing: { energyKcal: 120, sugar_g: 4, sodium_mg: 70, sat_fat_g: 1, protein_g: 12, fiber_g: 0 },
+      perServing: {
+        energyKcal: 120,
+        sugar_g: 4,
+        sodium_mg: 70,
+        sat_fat_g: 1,
+        protein_g: 12,
+        fiber_g: 0,
+      },
       micros: { calcium_dv: 15 },
       has_probiotics: true,
     },
@@ -300,14 +340,38 @@ const SCORES: Record<string, ScoreSummary> = {
 
 const SWAPS: Record<string, Swap[]> = {
   '123': [
-    { id: 'yog-plain', name: 'Plain Yogurt Cup', brand: 'Meadow', score: 86, image: PRODUCTS['yog-plain'].image },
-    { id: 'yog-greek', name: 'Greek Yogurt', brand: 'Pure', score: 90, image: PRODUCTS['yog-greek'].image },
+    {
+      id: 'yog-plain',
+      name: 'Plain Yogurt Cup',
+      brand: 'Meadow',
+      score: 86,
+      image: PRODUCTS['yog-plain'].image,
+    },
+    {
+      id: 'yog-greek',
+      name: 'Greek Yogurt',
+      brand: 'Pure',
+      score: 90,
+      image: PRODUCTS['yog-greek'].image,
+    },
   ],
   'snack-1': [
-    { id: 'yog-plain', name: 'Plain Yogurt Cup', brand: 'Meadow', score: 86, image: PRODUCTS['yog-plain'].image },
+    {
+      id: 'yog-plain',
+      name: 'Plain Yogurt Cup',
+      brand: 'Meadow',
+      score: 86,
+      image: PRODUCTS['yog-plain'].image,
+    },
   ],
   'cereal-1': [
-    { id: 'yog-greek', name: 'Greek Yogurt', brand: 'Pure', score: 90, image: PRODUCTS['yog-greek'].image },
+    {
+      id: 'yog-greek',
+      name: 'Greek Yogurt',
+      brand: 'Pure',
+      score: 90,
+      image: PRODUCTS['yog-greek'].image,
+    },
   ],
 };
 
@@ -325,7 +389,11 @@ export async function getProductByBarcode(barcode: string): Promise<{ product: P
   return { product: entry };
 }
 
-export async function getScore(productId: string, _ageBand?: AgeBand, _goals?: string[]): Promise<ScoreSummary> {
+export async function getScore(
+  productId: string,
+  _ageBand?: AgeBand,
+  _goals?: string[],
+): Promise<ScoreSummary> {
   return SCORES[productId] ?? SCORES['123'];
 }
 
@@ -334,7 +402,7 @@ export async function getSwaps(productId: string): Promise<Swap[]> {
 }
 
 export async function getRecentScans(): Promise<
-  Array<Pick<Product, 'id' | 'name' | 'brand' | 'image'> & { score: number }>
+  (Pick<Product, 'id' | 'name' | 'brand' | 'image'> & { score: number })[]
 > {
   return RECENTS.map((id) => ({
     id,
@@ -346,7 +414,10 @@ export async function getRecentScans(): Promise<
 }
 
 export async function getScanHistory(): Promise<
-  Array<Pick<Product, 'id' | 'name' | 'brand' | 'image' | 'category'> & { score: number; scannedAt: string }>
+  (Pick<Product, 'id' | 'name' | 'brand' | 'image' | 'category'> & {
+    score: number;
+    scannedAt: string;
+  })[]
 > {
   const now = Date.now();
   return RECENTS.map((id, idx) => ({
@@ -363,7 +434,13 @@ export async function getScanHistory(): Promise<
 export async function getTopByCategory(category: Product['category']): Promise<Swap[]> {
   const items = Object.values(PRODUCTS).filter((p) => p.category === category);
   return items
-    .map((p) => ({ id: p.id, name: p.name, brand: p.brand, score: SCORES[p.id].final, image: p.image }))
+    .map((p) => ({
+      id: p.id,
+      name: p.name,
+      brand: p.brand,
+      score: SCORES[p.id].final,
+      image: p.image,
+    }))
     .sort((a, b) => b.score - a.score);
 }
 

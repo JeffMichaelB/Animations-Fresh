@@ -1,7 +1,8 @@
 import React from 'react';
 import { View, TouchableOpacity } from 'react-native';
-import ThemedText from '@/components/ThemedText';
+
 import Icon from '@/components/Icon';
+import ThemedText from '@/components/ThemedText';
 
 export interface Additive {
   name: string;
@@ -16,11 +17,7 @@ interface RiskRowProps {
   className?: string;
 }
 
-export const RiskRow: React.FC<RiskRowProps> = ({ 
-  additive, 
-  onPress, 
-  className = '' 
-}) => {
+export const RiskRow: React.FC<RiskRowProps> = ({ additive, onPress, className = '' }) => {
   const getRiskColor = (level: string) => {
     switch (level) {
       case 'high':
@@ -57,25 +54,17 @@ export const RiskRow: React.FC<RiskRowProps> = ({
       activeOpacity={onPress ? 0.7 : 1}
     >
       {/* Risk Indicator Dot */}
-      <View 
-        className="w-3 h-3 rounded-full mr-3"
-        style={{ backgroundColor: riskColor }}
-      />
-      
+      <View className="w-3 h-3 rounded-full mr-3" style={{ backgroundColor: riskColor }} />
+
       {/* Additive Info */}
       <View className="flex-1">
         <View className="flex-row items-center justify-between mb-1">
-          <ThemedText className="text-base font-semibold">
-            {additive.name}
-          </ThemedText>
-          <ThemedText 
-            className="text-sm font-medium"
-            style={{ color: riskColor }}
-          >
+          <ThemedText className="text-base font-semibold">{additive.name}</ThemedText>
+          <ThemedText className="text-sm font-medium" style={{ color: riskColor }}>
             {getRiskLabel(additive.riskLevel)}
           </ThemedText>
         </View>
-        
+
         {additive.adiPercentage && (
           <View className="flex-row items-center mb-1">
             <ThemedText className="text-sm text-gray-600 dark:text-gray-400">
@@ -83,22 +72,16 @@ export const RiskRow: React.FC<RiskRowProps> = ({
             </ThemedText>
           </View>
         )}
-        
+
         {additive.description && (
           <ThemedText className="text-sm text-gray-500 dark:text-gray-400">
             {additive.description}
           </ThemedText>
         )}
       </View>
-      
+
       {/* Chevron Icon */}
-      {onPress && (
-        <Icon 
-          name="ChevronRight" 
-          size={16} 
-          className="ml-2 opacity-50"
-        />
-      )}
+      {onPress && <Icon name="ChevronRight" size={16} className="ml-2 opacity-50" />}
     </TouchableOpacity>
   );
 };
@@ -109,10 +92,10 @@ interface AdditiveListProps {
   className?: string;
 }
 
-export const AdditiveList: React.FC<AdditiveListProps> = ({ 
-  additives, 
-  onAdditivePress, 
-  className = '' 
+export const AdditiveList: React.FC<AdditiveListProps> = ({
+  additives,
+  onAdditivePress,
+  className = '',
 }) => {
   if (additives.length === 0) {
     return (
@@ -128,11 +111,7 @@ export const AdditiveList: React.FC<AdditiveListProps> = ({
   return (
     <View className={`gap-3 ${className}`}>
       {additives.map((additive, index) => (
-        <RiskRow
-          key={index}
-          additive={additive}
-          onPress={() => onAdditivePress?.(additive)}
-        />
+        <RiskRow key={index} additive={additive} onPress={() => onAdditivePress?.(additive)} />
       ))}
     </View>
   );
@@ -145,40 +124,40 @@ export const generateMockAdditives = (healthScore: number): Additive[] => {
       name: 'High Fructose Corn Syrup',
       riskLevel: 'high',
       adiPercentage: 85,
-      description: 'Linked to obesity and metabolic issues'
+      description: 'Linked to obesity and metabolic issues',
     },
     {
       name: 'Sodium Benzoate',
       riskLevel: 'medium',
       adiPercentage: 45,
-      description: 'Preservative that may form benzene'
+      description: 'Preservative that may form benzene',
     },
     {
       name: 'Natural Flavors',
       riskLevel: 'low',
-      description: 'Generally recognized as safe'
+      description: 'Generally recognized as safe',
     },
     {
       name: 'Red Dye #40',
       riskLevel: 'medium',
       adiPercentage: 30,
-      description: 'Artificial coloring, may cause hyperactivity'
+      description: 'Artificial coloring, may cause hyperactivity',
     },
     {
       name: 'Potassium Sorbate',
       riskLevel: 'low',
       adiPercentage: 15,
-      description: 'Safe preservative in normal amounts'
-    }
+      description: 'Safe preservative in normal amounts',
+    },
   ];
 
   // Return fewer additives for higher health scores
   if (healthScore >= 80) {
     return []; // No concerning additives
   } else if (healthScore >= 60) {
-    return baseAdditives.filter(a => a.riskLevel === 'low').slice(0, 1);
+    return baseAdditives.filter((a) => a.riskLevel === 'low').slice(0, 1);
   } else if (healthScore >= 40) {
-    return baseAdditives.filter(a => a.riskLevel !== 'high').slice(0, 2);
+    return baseAdditives.filter((a) => a.riskLevel !== 'high').slice(0, 2);
   } else {
     return baseAdditives.slice(0, 3); // Include high-risk additives
   }

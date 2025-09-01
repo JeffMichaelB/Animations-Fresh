@@ -2,10 +2,12 @@ import { useThemeColors } from 'app/contexts/ThemeColors';
 import { TabTriggerSlotProps } from 'expo-router/ui';
 import { ComponentProps, forwardRef, useEffect, useState, ReactNode } from 'react';
 import { Text, Pressable, View, Animated } from 'react-native';
-import Icon, { IconName } from '@/components/Icon';
-import ThemedText from './ThemedText';
-import Avatar from './Avatar';
+
 import AnimatedView from './AnimatedView';
+import Avatar from './Avatar';
+import ThemedText from './ThemedText';
+
+import Icon, { IconName } from '@/components/Icon';
 
 export type TabButtonProps = TabTriggerSlotProps & {
   icon?: IconName;
@@ -16,7 +18,20 @@ export type TabButtonProps = TabTriggerSlotProps & {
 };
 
 export const TabButton = forwardRef<View, TabButtonProps>(
-  ({ icon, avatar, children, isFocused, onPress, customContent, labelAnimated = true, hasBadge = false, ...props }, ref) => {
+  (
+    {
+      icon,
+      avatar,
+      children,
+      isFocused,
+      onPress,
+      customContent,
+      labelAnimated = true,
+      hasBadge = false,
+      ...props
+    },
+    ref,
+  ) => {
     const colors = useThemeColors();
 
     // Use Animated Values to control opacity and translateY
@@ -50,7 +65,7 @@ export const TabButton = forwardRef<View, TabButtonProps>(
       if (customContent) {
         return customContent;
       }
-      
+
       if (icon) {
         return (
           <View className="relative">
@@ -58,7 +73,12 @@ export const TabButton = forwardRef<View, TabButtonProps>(
               {/*isFocused && (
                 <AnimatedView animation='scaleIn' duration={200} className='absolute border-4 rounded-full border-light-primary dark:border-dark-primary -top-1 -left-1/3  w-full h-8  bg-highlight/20' ></AnimatedView>
               )}*/}
-              <Icon name={icon} size={24} strokeWidth={isFocused ? 2.5 : 2} color={isFocused ? colors.highlight : colors.icon} />
+              <Icon
+                name={icon}
+                size={24}
+                strokeWidth={isFocused ? 2.5 : 2}
+                color={isFocused ? colors.highlight : colors.icon}
+              />
             </View>
             {hasBadge && (
               <View className="absolute w-3 h-3 border border-light-primary dark:border-dark-primary rounded-full bg-red-500 -top-1 -right-1.5" />
@@ -68,8 +88,10 @@ export const TabButton = forwardRef<View, TabButtonProps>(
       }
       if (avatar) {
         return (
-          <View className={`rounded-full border-2 ${isFocused ? 'border-highlight' : 'border-transparent'}`}>
-            <Avatar src={avatar} size="xxs"  />
+          <View
+            className={`rounded-full border-2 ${isFocused ? 'border-highlight' : 'border-transparent'}`}
+          >
+            <Avatar src={avatar} size="xxs" />
           </View>
         );
       }
@@ -81,7 +103,8 @@ export const TabButton = forwardRef<View, TabButtonProps>(
         className={`w-1/5 overflow-hidden ${isFocused ? '' : ''}`}
         ref={ref}
         {...props}
-        onPress={onPress}>
+        onPress={onPress}
+      >
         <View className="flex-col items-center justify-center pt-4 pb-0 w-full relative">
           {/*<Animated.View className="absolute w-full h-[2px] bg-black dark:bg-white left-0 top-0"
             style={{
@@ -89,27 +112,24 @@ export const TabButton = forwardRef<View, TabButtonProps>(
               transform: [{ scaleX: lineScale }],
             }}
           />*/}
-          
+
           {renderContent()}
 
           {labelAnimated ? (
-            <Animated.View className="relative"
+            <Animated.View
+              className="relative"
               style={{
                 opacity: labelOpacity,
                 transform: [{ translateY: labelMarginBottom }],
               }}
             >
-              <Text className={`text-[9px] mt-px text-highlight`}>
-                {children}
-              </Text>
+              <Text className="text-[9px] mt-px text-highlight">{children}</Text>
             </Animated.View>
           ) : (
-            <ThemedText className={`text-[9px] mt-px`}>
-              {children}
-            </ThemedText>
+            <ThemedText className="text-[9px] mt-px">{children}</ThemedText>
           )}
         </View>
       </Pressable>
     );
-  }
+  },
 );

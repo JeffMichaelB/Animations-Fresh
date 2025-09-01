@@ -8,6 +8,7 @@
     "prebuild": "expo prebuild",
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --ext .ts,.tsx",
+    "lint:fix": "eslint . --ext .ts,.tsx --fix",
     "format": "eslint \"**/*.{js,jsx,ts,tsx}\" --fix && prettier \"**/*.{js,jsx,ts,tsx,json}\" --write",
     "web": "expo start --web"
   },
@@ -74,7 +75,12 @@
   },
   "eslintConfig": {
     "extends": "universe/native",
-    "root": true
+    "root": true,
+    "rules": {
+      "react-hooks/exhaustive-deps": "warn",
+      "no-console": "warn",
+      "prettier/prettier": "warn"
+    }
   },
   "main": "expo-router/entry",
   "private": true

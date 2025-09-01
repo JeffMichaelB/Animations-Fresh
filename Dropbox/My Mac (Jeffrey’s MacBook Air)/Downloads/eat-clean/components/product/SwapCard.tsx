@@ -1,10 +1,11 @@
 import React from 'react';
 import { View, TouchableOpacity, Image } from 'react-native';
-import ThemedText from '@/components/ThemedText';
+
+import Card from '@/components/Card';
 import Icon from '@/components/Icon';
+import ThemedText from '@/components/ThemedText';
 import ScoreChip from '@/components/score/ScoreChip';
 import { Product, Swap } from '@/lib/mock';
-import Card from '@/components/Card';
 
 interface SwapCardProps {
   swap: Swap;
@@ -14,12 +15,12 @@ interface SwapCardProps {
   className?: string;
 }
 
-export const SwapCard: React.FC<SwapCardProps> = ({ 
-  swap, 
+export const SwapCard: React.FC<SwapCardProps> = ({
+  swap,
   suggestedProduct,
-  onPress, 
+  onPress,
   onSwapPress,
-  className = '' 
+  className = '',
 }) => {
   const getImprovementIcon = (type: string) => {
     switch (type) {
@@ -54,9 +55,7 @@ export const SwapCard: React.FC<SwapCardProps> = ({
   if (!suggestedProduct) {
     return (
       <View className={`p-4 bg-gray-100 dark:bg-gray-800 rounded-lg ${className}`}>
-        <ThemedText className="text-center text-gray-500">
-          Product not found
-        </ThemedText>
+        <ThemedText className="text-center text-gray-500">Product not found</ThemedText>
       </View>
     );
   }
@@ -71,20 +70,17 @@ export const SwapCard: React.FC<SwapCardProps> = ({
     >
       {/* Improvement Badge */}
       <View className="flex-row items-center mb-3">
-        <View 
+        <View
           className="w-6 h-6 rounded-full items-center justify-center mr-2"
           style={{ backgroundColor: improvementColor + '20' }}
         >
-          <Icon 
-            name={getImprovementIcon(swap.improvementType)} 
-            size={12} 
+          <Icon
+            name={getImprovementIcon(swap.improvementType)}
+            size={12}
             color={improvementColor}
           />
         </View>
-        <ThemedText 
-          className="text-sm font-medium flex-1"
-          style={{ color: improvementColor }}
-        >
+        <ThemedText className="text-sm font-medium flex-1" style={{ color: improvementColor }}>
           {swap.improvementType.charAt(0).toUpperCase() + swap.improvementType.slice(1)} Improvement
         </ThemedText>
         <ThemedText className="text-xs text-gray-500">
@@ -97,23 +93,21 @@ export const SwapCard: React.FC<SwapCardProps> = ({
         {/* Product Image */}
         <Image
           source={
-            suggestedProduct.imageUrl 
+            suggestedProduct.imageUrl
               ? { uri: suggestedProduct.imageUrl }
               : require('@/assets/img/service-1.jpg')
           }
           className="w-16 h-16 rounded-lg mr-3"
           resizeMode="cover"
         />
-        
+
         {/* Product Details */}
         <View className="flex-1">
-          <ThemedText className="text-base font-semibold mb-1">
-            {suggestedProduct.name}
-          </ThemedText>
+          <ThemedText className="text-base font-semibold mb-1">{suggestedProduct.name}</ThemedText>
           <ThemedText className="text-sm text-gray-600 dark:text-gray-400 mb-2">
             {suggestedProduct.brand}
           </ThemedText>
-          
+
           {/* Health Score */}
           <ScoreChip score={suggestedProduct.healthScore} />
         </View>
@@ -121,9 +115,7 @@ export const SwapCard: React.FC<SwapCardProps> = ({
 
       {/* Improvement Reason */}
       <View className="mt-3 p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
-        <ThemedText className="text-sm text-gray-700 dark:text-gray-300">
-          {swap.reason}
-        </ThemedText>
+        <ThemedText className="text-sm text-gray-700 dark:text-gray-300">{swap.reason}</ThemedText>
       </View>
 
       {/* Estimated Savings */}
@@ -163,9 +155,7 @@ export const SwapCard: React.FC<SwapCardProps> = ({
         activeOpacity={0.8}
       >
         <Icon name="ArrowRight" size={16} className="mr-2" />
-        <ThemedText className="text-invert font-medium">
-          Try This Instead
-        </ThemedText>
+        <ThemedText className="text-invert font-medium">Try This Instead</ThemedText>
       </TouchableOpacity>
     </TouchableOpacity>
   );
@@ -179,12 +169,12 @@ interface SwapListProps {
   className?: string;
 }
 
-export const SwapList: React.FC<SwapListProps> = ({ 
-  swaps, 
-  products, 
+export const SwapList: React.FC<SwapListProps> = ({
+  swaps,
+  products,
   onSwapPress,
   onProductPress,
-  className = '' 
+  className = '',
 }) => {
   if (swaps.length === 0) {
     return (
@@ -200,7 +190,7 @@ export const SwapList: React.FC<SwapListProps> = ({
   return (
     <View className={`gap-4 ${className}`}>
       {swaps.map((swap, index) => {
-        const suggestedProduct = products.find(p => p.id === swap.suggestedProductId);
+        const suggestedProduct = products.find((p) => p.id === swap.suggestedProductId);
         return (
           <SwapCard
             key={swap.id}

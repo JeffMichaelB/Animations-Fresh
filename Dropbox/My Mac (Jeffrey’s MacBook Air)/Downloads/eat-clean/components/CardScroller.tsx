@@ -1,6 +1,7 @@
-import { ScrollView, View, ViewStyle } from "react-native";
-import ThemedText from "./ThemedText";
-import { Link } from "expo-router";
+import { Link } from 'expo-router';
+import { ScrollView, View, ViewStyle } from 'react-native';
+
+import ThemedText from './ThemedText';
 
 // Define prop types
 interface CardScrollerProps {
@@ -25,27 +26,32 @@ export const CardScroller = ({
   className,
   style,
   space = 10,
-  }: CardScrollerProps) => {
+}: CardScrollerProps) => {
   return (
-    <View className={`w-full flex flex-col  ${title ? 'pt-global' : 'pt-0'} ${className}`} style={style}>
-      <View className={`w-full flex flex-row justify-between items-center ${title ? 'mb-2' : 'mb-0'}`}>
-        {title && <ThemedText className='text-base dark:text-white font-bold'>{title}</ThemedText>}
+    <View
+      className={`w-full flex flex-col  ${title ? 'pt-global' : 'pt-0'} ${className}`}
+      style={style}
+    >
+      <View
+        className={`w-full flex flex-row justify-between items-center ${title ? 'mb-2' : 'mb-0'}`}
+      >
+        {title && <ThemedText className="text-base dark:text-white font-bold">{title}</ThemedText>}
         {allUrl && (
-          <View className='flex flex-col'>
-            <Link href={allUrl} className='dark:text-white'>
+          <View className="flex flex-col">
+            <Link href={allUrl} className="dark:text-white">
               See all
             </Link>
-            <View className='h-px w-full bg-black dark:bg-white mt-[1px]' />
+            <View className="h-px w-full bg-black dark:bg-white mt-[1px]" />
           </View>
         )}
       </View>
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
-        snapToAlignment='center'
+        snapToAlignment="center"
         decelerationRate={enableSnapping ? 0.85 : 'normal'}
         snapToInterval={enableSnapping ? snapInterval : undefined}
-        className={`-mx-global px-global`}
+        className="-mx-global px-global"
         contentContainerStyle={{ columnGap: space }}
         style={style}
       >

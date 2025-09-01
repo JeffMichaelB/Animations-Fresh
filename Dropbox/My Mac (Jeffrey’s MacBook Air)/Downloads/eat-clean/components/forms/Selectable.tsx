@@ -1,9 +1,11 @@
 import React, { ReactNode } from 'react';
 import { View, Pressable, StyleProp, ViewStyle } from 'react-native';
-import ThemedText from '../ThemedText';
-import Icon, { IconName } from '../Icon';
-import useThemeColors from '@/app/contexts/ThemeColors';
+
 import AnimatedView from '../AnimatedView';
+import Icon, { IconName } from '../Icon';
+import ThemedText from '../ThemedText';
+
+import useThemeColors from '@/app/contexts/ThemeColors';
 
 interface SelectableProps {
   title: string;
@@ -35,7 +37,7 @@ const Selectable: React.FC<SelectableProps> = ({
   const colors = useThemeColors();
 
   return (
-    <View className={`mb-4 ${containerClassName}`} >
+    <View className={`mb-4 ${containerClassName}`}>
       <Pressable
         onPress={onPress}
         style={style}
@@ -48,10 +50,12 @@ const Selectable: React.FC<SelectableProps> = ({
       >
         <View className="flex-row items-center">
           {icon && (
-            <View className={`mr-4 h-16 w-16 rounded-xl items-center justify-center ${selected ? 'bg-text' : 'bg-background'}`}>
-              <Icon 
-                name={icon} 
-                size={24} 
+            <View
+              className={`mr-4 h-16 w-16 rounded-xl items-center justify-center ${selected ? 'bg-text' : 'bg-background'}`}
+            >
+              <Icon
+                name={icon}
+                size={24}
                 strokeWidth={1.5}
                 color={iconColor || (selected ? colors.invert : colors.icon)}
               />
@@ -63,9 +67,7 @@ const Selectable: React.FC<SelectableProps> = ({
             </View>
           )}
           <View className="flex-1">
-            <ThemedText className="font-semibold text-base">
-              {title}
-            </ThemedText>
+            <ThemedText className="font-semibold text-base">{title}</ThemedText>
             {description && (
               <ThemedText className="text-sm text-light-subtext dark:text-dark-subtext mt-0">
                 {description}
@@ -74,11 +76,7 @@ const Selectable: React.FC<SelectableProps> = ({
           </View>
           {selected ? (
             <AnimatedView className="ml-3" animation="bounceIn" duration={500}>
-              <Icon 
-                name="CheckCircle2" 
-                size={24} 
-                color={colors.text}
-              />
+              <Icon name="CheckCircle2" size={24} color={colors.text} />
             </AnimatedView>
           ) : (
             <></>
@@ -86,13 +84,9 @@ const Selectable: React.FC<SelectableProps> = ({
         </View>
       </Pressable>
 
-      {error && (
-        <ThemedText className="text-red-500 text-xs mt-1">
-          {error}
-        </ThemedText>
-      )}
+      {error && <ThemedText className="text-red-500 text-xs mt-1">{error}</ThemedText>}
     </View>
   );
 };
 
-export default Selectable; 
+export default Selectable;

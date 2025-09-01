@@ -1,67 +1,96 @@
 import { Link, router } from 'expo-router';
 import { View, Text, Pressable, TouchableOpacity } from 'react-native';
-import ThemedText from './ThemedText';
-import Icon, { IconName } from './Icon';
-import Avatar from './Avatar';
-import ThemeToggle from './ThemeToggle';
-import ThemedScroller from './ThemeScroller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import Avatar from './Avatar';
+import Icon, { IconName } from './Icon';
+import ThemedScroller from './ThemeScroller';
+import ThemeToggle from './ThemeToggle';
+import ThemedText from './ThemedText';
+
 export default function CustomDrawerContent() {
-    const insets = useSafeAreaInsets();
-    return (
-        <ThemedScroller className="flex-1 p-8 bg-secondary " style={{ paddingTop: insets.top }}>
+  const insets = useSafeAreaInsets();
+  return (
+    <ThemedScroller className="flex-1 p-8 bg-secondary " style={{ paddingTop: insets.top }}>
+      <ThemedText className="text-2xl font-outfit-bold mb-8 mt-4">
+        Caloria<Text className="text-highlight">.</Text>
+      </ThemedText>
 
-            <ThemedText className='text-2xl font-outfit-bold mb-8 mt-4'>Caloria<Text className="text-highlight">.</Text></ThemedText>
-            
-            {/* User Profile Section */}
-            <Pressable onPress={() => router.push('/(drawer)/(tabs)/profile')} className="flex-row items-center mb-8 py-10 border-b border-border   rounded-xl">
-                <Avatar src="https://mighty.tools/mockmind-api/content/human/5.jpg" size="md" />
-                <View className="ml-3">
-                    <ThemedText className="font-semibold text-light-text dark:text-dark-text">John Doe</ThemedText>
-                    <ThemedText className="text-sm text-light-subtext dark:text-dark-subtext">72kg • Goal: 70kg</ThemedText>
-                </View>
-            </Pressable>
+      {/* User Profile Section */}
+      <Pressable
+        onPress={() => router.push('/(drawer)/(tabs)/profile')}
+        className="flex-row items-center mb-8 py-10 border-b border-border   rounded-xl"
+      >
+        <Avatar src="https://mighty.tools/mockmind-api/content/human/5.jpg" size="md" />
+        <View className="ml-3">
+          <ThemedText className="font-semibold text-light-text dark:text-dark-text">
+            John Doe
+          </ThemedText>
+          <ThemedText className="text-sm text-light-subtext dark:text-dark-subtext">
+            72kg • Goal: 70kg
+          </ThemedText>
+        </View>
+      </Pressable>
 
-            <View className='flex-col pb-6 mb-6 border-b border-border'>
-                <NavItem href="/(drawer)/(tabs)/" icon="Home" label="Scan Hub" description="Product scanning" />
-                <NavItem href="/(drawer)/(tabs)/history" icon="History" label="History" description="Scan history" />
-                <NavItem href="/(drawer)/(tabs)/top-picks" icon="Star" label="Top Picks" description="Best products" />
-                <NavItem href="/(drawer)/(tabs)/insights" icon="BarChart3" label="Insights" description="Weekly analytics" />
-                <NavItem href="/screens/edit-profile" icon="Settings" label="Settings" description="App preferences" />
-            </View>
-            
-            <View className='flex-row justify-between items-center'>    
-                <ThemedText className='text-sm text-light-subtext dark:text-dark-subtext'>Version 1.0.0</ThemedText>
-                <ThemeToggle />
-            </View>
+      <View className="flex-col pb-6 mb-6 border-b border-border">
+        <NavItem
+          href="/(drawer)/(tabs)/"
+          icon="Home"
+          label="Scan Hub"
+          description="Product scanning"
+        />
+        <NavItem
+          href="/(drawer)/(tabs)/history"
+          icon="History"
+          label="History"
+          description="Scan history"
+        />
+        <NavItem
+          href="/(drawer)/(tabs)/top-picks"
+          icon="Star"
+          label="Top Picks"
+          description="Best products"
+        />
+        <NavItem
+          href="/(drawer)/(tabs)/insights"
+          icon="BarChart3"
+          label="Insights"
+          description="Weekly analytics"
+        />
+        <NavItem
+          href="/screens/edit-profile"
+          icon="Settings"
+          label="Settings"
+          description="App preferences"
+        />
+      </View>
 
-        </ThemedScroller>
-    );
+      <View className="flex-row justify-between items-center">
+        <ThemedText className="text-sm text-light-subtext dark:text-dark-subtext">
+          Version 1.0.0
+        </ThemedText>
+        <ThemeToggle />
+      </View>
+    </ThemedScroller>
+  );
 }
 
 type NavItemProps = {
-    href: string;
-    icon: IconName;
-    label: string;
-    className?: string;
-    description?: string;
+  href: string;
+  icon: IconName;
+  label: string;
+  className?: string;
+  description?: string;
 };
 
 export const NavItem = ({ href, icon, label, description }: NavItemProps) => (
-    <TouchableOpacity onPress={() => router.push(href)} className={`flex-row items-center py-3`}>
-        <View className='flex-row items-center justify-center w-14 h-14 bg-background   rounded-xl'>
-            <Icon name={icon} size={18} className='' />
-        </View>
-        <View className='flex-1 ml-4 '>
-            {label &&
-                <ThemedText className="text-lg font-bold ">{label}</ThemedText>
-            }
-            {description &&
-                <ThemedText className='opacity-50 text-xs'>{description}</ThemedText>
-            }
-        </View>
-    </TouchableOpacity>
+  <TouchableOpacity onPress={() => router.push(href)} className="flex-row items-center py-3">
+    <View className="flex-row items-center justify-center w-14 h-14 bg-background   rounded-xl">
+      <Icon name={icon} size={18} className="" />
+    </View>
+    <View className="flex-1 ml-4 ">
+      {label && <ThemedText className="text-lg font-bold ">{label}</ThemedText>}
+      {description && <ThemedText className="opacity-50 text-xs">{description}</ThemedText>}
+    </View>
+  </TouchableOpacity>
 );
-
-

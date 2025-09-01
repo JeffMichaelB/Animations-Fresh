@@ -1,17 +1,23 @@
 import '../global.css';
-import React from 'react';
 import { Stack } from 'expo-router';
-import { ThemeProvider } from './contexts/ThemeContext';
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import React from 'react';
 import { Platform } from 'react-native';
-import useThemeColors from './contexts/ThemeColors';  
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+
+import useThemeColors from './contexts/ThemeColors';
+import { ThemeProvider } from './contexts/ThemeContext';
 
 export default function RootLayout() {
   const colors = useThemeColors();
   return (
-    <GestureHandlerRootView className={`bg-background  ${Platform.OS === 'ios' ? 'pb-0 ' : ''}`} style={{ flex: 1 }}>
+    <GestureHandlerRootView
+      className={`bg-background  ${Platform.OS === 'ios' ? 'pb-0 ' : ''}`}
+      style={{ flex: 1 }}
+    >
       <ThemeProvider>
-        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }} />
+        <Stack
+          screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}
+        />
       </ThemeProvider>
     </GestureHandlerRootView>
   );
