@@ -5,7 +5,7 @@ import Icon from 'components/Icon';
 import Header from 'components/Header';
 import { router } from 'expo-router';
 import { Chip } from '@/components/Chip';
-import { ScoreChip } from '@/components/score/ScoreChip';
+import ScoreChip from '@/components/score/ScoreChip';
 import { getScanHistory, ScanHistoryItem } from '@/lib/api';
 import Avatar from '@/components/Avatar';
 
@@ -129,7 +129,7 @@ export default function ScanHistoryScreen() {
               {item.product.brand} • {item.product.category}
             </ThemedText>
           </View>
-          <ScoreChip score={item.product.healthScore} showLabel={false} />
+          <ScoreChip score={item.product.healthScore} />
         </View>
         
         {/* Scan Details */}

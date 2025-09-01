@@ -1,77 +1,43 @@
+// components/score/ScoreChip.tsx
 import React from 'react';
 import { View, Text } from 'react-native';
-import useThemeColors from '@/app/contexts/ThemeColors';
-
-interface ScoreChipProps {
-  score: number;
-  className?: string;
-  showLabel?: boolean;
+// Using simple string concatenation instead of classnames for now
+function cn(...classes: (string | undefined | false | null)[]): string {
+  return classes.filter(Boolean).join(' ');
 }
 
-export const ScoreChip: React.FC<ScoreChipProps> = ({ 
-  score, 
-  className = '', 
-  showLabel = true 
-}) => {
-  const colors = useThemeColors();
+type Props = {
+  score: number;
+  label?: 'Great' | 'Good' | 'Limit' | 'Avoid';
+  size?: 'sm' | 'md' | 'lg';
+  className?: string;
+};
 
-  const getScoreInfo = (score: number) => {
-    if (score >= 80) {
-      return {
-        label: 'Great',
-        color: '#10b981', // emerald-500
-        bgColor: '#d1fae5', // emerald-100
-        textColor: '#065f46' // emerald-800
-      };
-    } else if (score >= 60) {
-      return {
-        label: 'Good',
-        color: '#f59e0b', // amber-500
-        bgColor: '#fef3c7', // amber-100
-        textColor: '#92400e' // amber-700
-      };
-    } else if (score >= 40) {
-      return {
-        label: 'Limit',
-        color: '#f97316', // orange-500
-        bgColor: '#fed7aa', // orange-100
-        textColor: '#9a3412' // orange-700
-      };
-    } else {
-      return {
-        label: 'Avoid',
-        color: '#ef4444', // red-500
-        bgColor: '#fee2e2', // red-100
-        textColor: '#991b1b' // red-800
-      };
-    }
-  };
+function band(score: number) {
+  if (score >= 80) return { label: 'Great' as const, color: 'bg-emerald-500', text: 'text-white' };
+  if (score >= 60) return { label: 'Good' as const, color: 'bg-sky-500', text: 'text-white' };
+  if (score >= 40) return { label: 'Limit' as const, color: 'bg-amber-500', text: 'text-black' };
+  return { label: 'Avoid' as const, color: 'bg-rose-500', text: 'text-white' };
+}
 
-  const scoreInfo = getScoreInfo(score);
+const sizeMap = {
+  sm: 'px-2 py-1 rounded-md',
+  md: 'px-3 py-1.5 rounded-lg',
+  lg: 'px-4 py-2 rounded-xl',
+};
 
+export default function ScoreChip({ score, label, size = 'md', className }: Props) {
+  const b = band(score);
+  const resolvedLabel = label ?? b.label;
   return (
-    <View 
-      className={`flex-row items-center px-3 py-2 rounded-full ${className}`}
-      style={{ backgroundColor: scoreInfo.bgColor }}
-    >
-      <View 
-        className="w-2 h-2 rounded-full mr-2"
-        style={{ backgroundColor: scoreInfo.color }}
-      />
-      <Text 
-        className="text-sm font-semibold"
-        style={{ color: scoreInfo.textColor }}
-      >
-        {score}
-      </Text>
-      {showLabel && (
-        <Text 
-          className="text-sm font-medium ml-1"
-          style={{ color: scoreInfo.textColor }}
-        >
-          {scoreInfo.label}
+    <View className={cn('flex-row items-center', className)}>
+      <View className={cn(b.color, sizeMap[size])}>
+        <Text className={cn('font-semibold', b.text)}>
+          {score}
+          <Text className={cn('opacity-80')}> /100</Text>
         </Text>
-      )}
+      </View>
+      <Text className="ml-2 text-base font-semibold">{resolvedLabel}</Text>
     </View>
   );
-};
+}

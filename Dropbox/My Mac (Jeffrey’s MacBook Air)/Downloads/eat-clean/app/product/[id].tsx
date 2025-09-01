@@ -1,381 +1,311 @@
-import React, { useState, useEffect } from 'react';
-import { View, Image, ScrollView, Alert, TouchableOpacity } from 'react-native';
-import { useLocalSearchParams, router } from 'expo-router';
-import ThemedText from '@/components/ThemedText';
-import Header from '@/components/Header';
-import Icon from '@/components/Icon';
-import Section from '@/components/layout/Section';
-import { ScoreChip } from '@/components/score/ScoreChip';
-import { BadgeRow, generateHealthBenefits } from '@/components/product/BadgeRow';
-import { AdditiveList, generateMockAdditives } from '@/components/product/RiskRow';
-import { SwapList } from '@/components/product/SwapCard';
-import ThemeTabs from '@/components/ThemeTabs';
-import ThemedScroller from '@/components/ThemeScroller';
-import ProgressBar from '@/components/ProgressBar';
-import { analyzeProduct, fetchProducts } from '@/lib/api';
-import { Product, Score, Swap } from '@/lib/mock';
+// app/product/[id].tsx
+import React, { useEffect, useState } from 'react';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Image, ScrollView, View, Text, TouchableOpacity } from 'react-native';
 
-interface TabData {
-  name: string;
-  content: React.ReactNode;
-}
+// Reuse existing primitives from your template:
+import Card from '../../components/Card';
+import Section from '../../components/layout/Section';
+import ProgressBar from '../../components/ProgressBar';
+import ThemeTabs, { ThemeTab } from '../../components/ThemeTabs';
+import ThemeFlatList from '../../components/ThemeFlatList';
+import { shadowPresets } from '../../utils/useShadow';
+
+import ScoreChip from '../../components/score/ScoreChip';
+
+// Mock data helpers
+import {
+  getProductById,
+  getScore,
+  getSwaps,
+  type Product,
+  type ScoreSummary,
+  type Swap,
+} from '../../lib/mocks';
 
 export default function ProductDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const router = useRouter();
+
   const [product, setProduct] = useState<Product | null>(null);
-  const [score, setScore] = useState<Score | null>(null);
+  const [score, setScore] = useState<ScoreSummary | null>(null);
   const [swaps, setSwaps] = useState<Swap[]>([]);
-  const [allProducts, setAllProducts] = useState<Product[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState(0);
 
   useEffect(() => {
-    if (id) {
-      loadProductData(id);
-    }
+    let mounted = true;
+    (async () => {
+      const pid = String(id || '123');
+      const p = (await getProductById(pid)).product;
+      const s = await getScore(pid);
+      const sw = await getSwaps(pid);
+      if (!mounted) return;
+      setProduct(p);
+      setScore(s);
+      setSwaps(sw);
+    })();
+    return () => {
+      mounted = false;
+    };
   }, [id]);
-
-  const loadProductData = async (productId: string) => {
-    try {
-      setLoading(true);
-      const [analysisResult, products] = await Promise.all([
-        analyzeProduct(productId),
-        fetchProducts()
-      ]);
-      
-      setProduct(analysisResult.product);
-      setScore(analysisResult.score);
-      setSwaps(analysisResult.swaps);
-      setAllProducts(products);
-    } catch (error) {
-      console.error('Error loading product:', error);
-      Alert.alert('Error', 'Failed to load product details');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleSwapProduct = (swap: Swap, suggestedProduct: Product) => {
-    Alert.alert(
-      'Switch Products?',
-      `Replace with ${suggestedProduct.name}?`,
-      [
-        { text: 'Cancel', style: 'cancel' },
-        { 
-          text: 'Switch', 
-          onPress: () => {
-            router.push(`/product/${suggestedProduct.id}`);
-          }
-        }
-      ]
-    );
-  };
-
-  const handleProductPress = (pressedProduct: Product) => {
-    router.push(`/product/${pressedProduct.id}`);
-  };
-
-        if (loading) {
-    return (
-      <>
-        <Header
-          title="Product Details"
-          leftComponent={
-            <TouchableOpacity onPress={() => router.back()} className="p-2">
-              <Icon name="ArrowLeft" size={20} />
-            </TouchableOpacity>
-          }
-        />
-        <View className="flex-1 justify-center items-center">
-          <ThemedText className="text-gray-500">Loading product...</ThemedText>
-        </View>
-      </>
-    );
-  }
 
   if (!product || !score) {
     return (
-      <>
-        <Header
-          title="Product Details"
-          leftComponent={
-            <TouchableOpacity onPress={() => router.back()} className="p-2">
-              <Icon name="ArrowLeft" size={20} />
-            </TouchableOpacity>
-          }
-        />
-        <View className="flex-1 justify-center items-center p-6">
-          <ThemedText className="text-center text-gray-500">
-            Product not found
-          </ThemedText>
+      <ScrollView className="flex-1 bg-background">
+        <View className="px-global pt-global">
+          <Text className="text-2xl font-bold">Loading…</Text>
         </View>
-      </>
+      </ScrollView>
     );
   }
 
-  const healthBenefits = generateHealthBenefits(
-    product.nutrition.protein,
-    product.nutrition.fiber,
-    product.isOrganic,
-    product.healthScore
+  const tabs = ['Nutrition', 'Additives', 'Organic/Safety', 'Swaps'];
+
+  return (
+    <ScrollView className="flex-1 bg-background">
+      {/* Header */}
+      <View className="px-global pt-global">
+        <Text className="text-2xl font-bold">{product.name}</Text>
+        <Text className="text-base opacity-70">
+          {product.brand} • {product.category}
+        </Text>
+
+        <View className="mt-4 flex-row items-center">
+          <ScoreChip score={score.final} label={score.label} />
+        </View>
+
+        <View className="mt-3 flex-row flex-wrap">
+          {score.badges.map((b) => (
+            <View key={b} className="mr-2 mb-2 rounded-full bg-secondary px-3 py-1">
+              <Text className="text-sm">{b}</Text>
+            </View>
+          ))}
+        </View>
+      </View>
+
+      {/* Image */}
+      <View className="mx-global mt-4 rounded-xl overflow-hidden bg-secondary" style={shadowPresets.medium}>
+        <Image
+          source={{ uri: product.image }}
+          resizeMode="cover"
+          style={{ width: '100%', height: 260 }}
+        />
+      </View>
+
+      {/* Why it matters */}
+      <Section title="Why it matters for kids 4–8" className="px-global mt-4">
+        <Text className="text-base leading-6">
+          Balanced choice: protein and calcium support bones; moderate sugar to watch. Consider plain yogurt with fruit
+          for even less sugar.
+        </Text>
+      </Section>
+
+      {/* Tabs */}
+      <View className="mt-4 px-global">
+        <ThemeTabs>
+          <ThemeTab name="Nutrition">
+            <NutritionPanel product={product} breakdown={score.breakdown} />
+          </ThemeTab>
+          <ThemeTab name="Additives">
+            <AdditivesPanel product={product} breakdown={score.breakdown} />
+          </ThemeTab>
+          <ThemeTab name="Organic/Safety">
+            <OrganicPanel product={product} breakdown={score.breakdown} />
+          </ThemeTab>
+          <ThemeTab name="Swaps">
+            <SwapsPanel swaps={swaps} onOpen={(pid) => router.push(`/product/${pid}`)} />
+          </ThemeTab>
+        </ThemeTabs>
+      </View>
+
+      {/* Compare CTA */}
+      <View className="px-global py-6">
+        <TouchableOpacity
+          className="rounded-xl bg-primary px-4 py-3"
+          onPress={() => router.push(`/product/${product.id}/compare`)}
+        >
+          <Text className="text-center text-base font-semibold text-white">Compare</Text>
+        </TouchableOpacity>
+      </View>
+    </ScrollView>
   );
+}
 
-  const additives = generateMockAdditives(product.healthScore);
+// ---------- Panels (local, simple & self-contained) ----------
 
-  const tabs: TabData[] = [
-    {
-      name: 'Nutrition',
-      content: (
-        <ScrollView className="flex-1 p-4" showsVerticalScrollIndicator={false}>
-          {/* Health Benefits */}
-          <Section title="Health Benefits" titleSize="lg" className="mb-6">
-            <BadgeRow benefits={healthBenefits} />
-          </Section>
+function NutritionPanel({ product, breakdown }: { product: Product; breakdown: ScoreSummary['breakdown'] }) {
+  const n = product.nutrition.perServing;
+  const micros = product.nutrition.micros ?? {};
 
-          {/* Nutrition Facts */}
-          <Section title="Nutrition Facts" titleSize="lg" className="mb-4">
-            <View className="bg-background border border-border rounded-lg p-4 gap-3">
-              <View className="flex-row justify-between items-center">
-                <ThemedText className="font-medium">Calories</ThemedText>
-                <ThemedText className="font-semibold">{product.calories}</ThemedText>
-              </View>
-              <ProgressBar 
-                percentage={Math.min(product.calories / 2000, 1) * 100} 
-                fillColor="#f59e0b" 
-                height={4}
-              />
-              
-              <View className="flex-row justify-between items-center">
-                <ThemedText className="font-medium">Protein</ThemedText>
-                <ThemedText className="font-semibold">{product.nutrition.protein}g</ThemedText>
-              </View>
-              <ProgressBar 
-                percentage={Math.min(product.nutrition.protein / 50, 1) * 100} 
-                fillColor="#10b981" 
-                height={4}
-              />
-              
-              <View className="flex-row justify-between items-center">
-                <ThemedText className="font-medium">Carbohydrates</ThemedText>
-                <ThemedText className="font-semibold">{product.nutrition.carbs}g</ThemedText>
-              </View>
-              <ProgressBar 
-                percentage={Math.min(product.nutrition.carbs / 300, 1) * 100} 
-                fillColor="#06b6d4" 
-                height={4}
-              />
-              
-              <View className="flex-row justify-between items-center">
-                <ThemedText className="font-medium">Fat</ThemedText>
-                <ThemedText className="font-semibold">{product.nutrition.fat}g</ThemedText>
-              </View>
-              <ProgressBar 
-                percentage={Math.min(product.nutrition.fat / 65, 1) * 100} 
-                fillColor="#f97316" 
-                height={4}
-              />
-              
-              <View className="flex-row justify-between items-center">
-                <ThemedText className="font-medium">Fiber</ThemedText>
-                <ThemedText className="font-semibold">{product.nutrition.fiber}g</ThemedText>
-              </View>
-              <ProgressBar 
-                percentage={Math.min(product.nutrition.fiber / 25, 1) * 100} 
-                fillColor="#8b5cf6" 
-                height={4}
-              />
-              
-              <View className="flex-row justify-between items-center">
-                <ThemedText className="font-medium">Sugar</ThemedText>
-                <ThemedText className="font-semibold">{product.nutrition.sugar}g</ThemedText>
-              </View>
-              <ProgressBar 
-                percentage={Math.min(product.nutrition.sugar / 50, 1) * 100} 
-                fillColor="#ef4444" 
-                height={4}
-              />
-              
-              <View className="flex-row justify-between items-center">
-                <ThemedText className="font-medium">Sodium</ThemedText>
-                <ThemedText className="font-semibold">{product.nutrition.sodium}mg</ThemedText>
-              </View>
-              <ProgressBar 
-                percentage={Math.min(product.nutrition.sodium / 2300, 1) * 100} 
-                fillColor="#dc2626" 
-                height={4}
-              />
-            </View>
-          </Section>
-        </ScrollView>
-      )
-    },
-    {
-      name: 'Additives',
-      content: (
-        <ScrollView className="flex-1 p-4" showsVerticalScrollIndicator={false}>
-          <Section title="Ingredients Analysis" titleSize="lg" className="mb-4">
-            <AdditiveList 
-              additives={additives}
-              onAdditivePress={(additive) => {
-                Alert.alert(
-                  additive.name,
-                  additive.description || 'No additional information available.'
-                );
-              }}
-            />
-          </Section>
-        </ScrollView>
-      )
-    },
-    {
-      name: 'Organic/Safety',
-      content: (
-        <ScrollView className="flex-1 p-4" showsVerticalScrollIndicator={false}>
-          <Section title="Organic & Safety" titleSize="lg" className="mb-4">
-            <View className="gap-4">
-              <View className="bg-background border border-border rounded-lg p-4">
-                <View className="flex-row items-center justify-between mb-3">
-                  <ThemedText className="text-lg font-semibold">Organic Status</ThemedText>
-                  <View className={`px-3 py-1 rounded-full ${product.isOrganic ? 'bg-green-100' : 'bg-gray-100'}`}>
-                    <ThemedText className={`text-sm font-medium ${product.isOrganic ? 'text-green-800' : 'text-gray-600'}`}>
-                      {product.isOrganic ? 'Certified Organic' : 'Conventional'}
-                    </ThemedText>
-                  </View>
-                </View>
-                <ThemedText className="text-gray-600 dark:text-gray-400">
-                  {product.isOrganic 
-                    ? 'This product meets USDA organic standards and is free from synthetic pesticides and fertilizers.'
-                    : 'This product may contain conventional farming ingredients.'
-                  }
-                </ThemedText>
-              </View>
-
-              <View className="bg-background border border-border rounded-lg p-4">
-                <ThemedText className="text-lg font-semibold mb-3">Safety Factors</ThemedText>
-                <View className="gap-3">
-                  {score.factors.positive.map((factor, index) => (
-                    <View key={index} className="flex-row items-center">
-                      <View className="w-2 h-2 bg-green-500 rounded-full mr-3" />
-                      <ThemedText className="text-green-700 dark:text-green-400">{factor}</ThemedText>
-                    </View>
-                  ))}
-                  {score.factors.negative.map((factor, index) => (
-                    <View key={index} className="flex-row items-center">
-                      <View className="w-2 h-2 bg-red-500 rounded-full mr-3" />
-                      <ThemedText className="text-red-700 dark:text-red-400">{factor}</ThemedText>
-                    </View>
-                  ))}
-                </View>
-              </View>
-            </View>
-          </Section>
-        </ScrollView>
-      )
-    },
-    {
-      name: 'Swaps',
-      content: (
-        <ScrollView className="flex-1 p-4" showsVerticalScrollIndicator={false}>
-          <Section title="Better Alternatives" titleSize="lg" className="mb-4">
-            <SwapList
-              swaps={swaps}
-              products={allProducts}
-              onSwapPress={handleSwapProduct}
-              onProductPress={handleProductPress}
-            />
-          </Section>
-        </ScrollView>
-      )
-    }
+  const rows: Array<{ label: string; value: string; pct?: number }> = [
+    { label: 'Calories', value: `${n.energyKcal} kcal` },
+    { label: 'Added Sugar', value: `${n.sugar_g} g`, pct: pctOf(n.sugar_g, 10) }, // arbitrary goal for mock
+    { label: 'Sodium', value: `${n.sodium_mg} mg`, pct: pctOf(n.sodium_mg, 350) },
+    { label: 'Saturated Fat', value: `${n.sat_fat_g} g`, pct: pctOf(n.sat_fat_g, 13) },
+    { label: 'Protein', value: `${n.protein_g} g`, pct: pctOf(n.protein_g, 20) },
+    { label: 'Fiber', value: `${n.fiber_g} g`, pct: pctOf(n.fiber_g, 14) },
   ];
 
   return (
-    <>
-      <Header
-        title="Product Details"
-        leftComponent={
-          <TouchableOpacity onPress={() => router.back()} className="p-2">
-            <Icon name="ArrowLeft" size={20} />
-          </TouchableOpacity>
-        }
-        rightComponents={[
-          <TouchableOpacity key="heart" className="p-2">
-            <Icon name="Heart" size={20} />
-          </TouchableOpacity>
-        ]}
-      />
-      
-      <ThemedScroller className="flex-1 bg-background">
-        {/* Product Header */}
-        <View className="p-4">
-          <View className="flex-row gap-4 mb-4">
-            <Image
-              source={
-                product.imageUrl 
-                  ? { uri: product.imageUrl }
-                  : require('@/assets/img/service-1.jpg')
-              }
-              className="w-24 h-24 rounded-xl"
-              resizeMode="cover"
-            />
-            <View className="flex-1">
-              <ThemedText className="text-xl font-bold mb-1">
-                {product.name}
-              </ThemedText>
-              <ThemedText className="text-gray-600 dark:text-gray-400 mb-2">
-                {product.brand} • {product.category}
-              </ThemedText>
-              <ScoreChip score={product.healthScore} />
+    <View className="mt-3">
+      {rows.map((r) => (
+        <View key={r.label} className="mb-3 p-4 rounded-xl bg-secondary">
+          <View className="flex-row items-center justify-between">
+            <Text className="text-base font-semibold">{r.label}</Text>
+            <Text className="text-base opacity-70">{r.value}</Text>
+          </View>
+          {typeof r.pct === 'number' && (
+            <View className="mt-2">
+              <ProgressBar percentage={Math.max(0, Math.min(100, r.pct))} />
             </View>
-          </View>
-
-          {/* Why it matters */}
-          <Section title="Why it matters" titleSize="lg" className="mb-4">
-            <ThemedText className="text-gray-700 dark:text-gray-300">
-              {score.factors.positive.length > 0 
-                ? `This product scores well due to: ${score.factors.positive.join(', ').toLowerCase()}.`
-                : 'This product has room for improvement.'
-              }
-              {score.factors.negative.length > 0 
-                ? ` Areas of concern include: ${score.factors.negative.join(', ').toLowerCase()}.`
-                : ''
-              }
-            </ThemedText>
-          </Section>
+          )}
         </View>
+      ))}
 
-        {/* Tabs */}
-        <View className="flex-1">
-          <ThemeTabs scrollEnabled={false}>
-            {tabs.map((tab, index) => (
-              <View key={index} style={{ display: activeTab === index ? 'flex' : 'none', flex: 1 }}>
-                {tab.content}
+      {/* Micronutrients */}
+      <Section title="Micronutrients" className="mt-2">
+        <View className="mt-2">
+          {(['calcium_dv', 'vitD_dv', 'iron_dv', 'zinc_dv'] as const).map((k) => {
+            const labelMap: Record<typeof k, string> = {
+              calcium_dv: 'Calcium',
+              vitD_dv: 'Vitamin D',
+              iron_dv: 'Iron',
+              zinc_dv: 'Zinc',
+            };
+            const v = (micros as any)[k];
+            if (!v && v !== 0) return null;
+            return (
+              <View key={k} className="mb-3">
+                <View className="flex-row items-center justify-between">
+                  <Text className="text-base">{labelMap[k]}</Text>
+                  <Text className="text-base font-medium">{v}% DV</Text>
+                </View>
+                <View className="mt-1">
+                  <ProgressBar percentage={Math.max(0, Math.min(100, Number(v)))} />
+                </View>
               </View>
-            ))}
-          </ThemeTabs>
-          
-          {/* Tab Headers */}
-          <View className="flex-row bg-secondary border-t border-border">
-            {tabs.map((tab, index) => (
-              <TouchableOpacity
-                key={index}
-                onPress={() => setActiveTab(index)}
-                className={`flex-1 py-4 items-center ${
-                  activeTab === index ? 'bg-background' : ''
-                }`}
-              >
-                <ThemedText 
-                  className={`font-medium ${
-                    activeTab === index ? 'text-primary' : 'text-gray-500'
-                  }`}
-                >
-                  {tab.name}
-                </ThemedText>
-              </TouchableOpacity>
-            ))}
-          </View>
+            );
+          })}
         </View>
-      </ThemedScroller>
-    </>
+      </Section>
+
+      {/* Score breakdown snippet */}
+      <Section title="Score factors" className="mt-2">
+        <View className="mt-2">
+          <BreakdownRow label="Nutrition subtotal" value={`${breakdown.nutritional.subtotal}/55`} />
+          <BreakdownRow label="Growth shield" value={`+${breakdown.nutritional.growth_shield}`} />
+          <BreakdownRow label="Micronutrient bonus" value={`+${breakdown.nutritional.micros_bonus}`} />
+        </View>
+      </Section>
+    </View>
   );
+}
+
+function AdditivesPanel({ product, breakdown }: { product: Product; breakdown: ScoreSummary['breakdown'] }) {
+  const items = breakdown.additives_processing.items;
+  return (
+    <View className="mt-3">
+      {items.length === 0 ? (
+        <View className="p-4 rounded-xl bg-secondary">
+          <Text className="text-base">No flagged additives.</Text>
+        </View>
+      ) : (
+        items.map((it) => (
+          <View key={it.code} className="mb-3 p-4 rounded-xl bg-secondary">
+            <View className="flex-row items-center justify-between">
+              <View className="flex-row items-center">
+                <RiskDot risk={it.risk} />
+                <Text className="ml-2 text-base font-semibold">{displayAdditive(product, it.code)}</Text>
+              </View>
+              <Text className="text-base opacity-70">-{it.penalty} pts</Text>
+            </View>
+            {typeof it.percentADI === 'number' && (
+              <Text className="mt-1 text-sm opacity-70">
+                ~{Math.round((it.percentADI || 0) * 100)}% ADI per serving
+              </Text>
+            )}
+          </View>
+        ))
+      )}
+      <Section title="Processing">
+        <BreakdownRow label="NOVA penalty" value={`-${breakdown.additives_processing.nova} pts`} />
+      </Section>
+    </View>
+  );
+}
+
+function OrganicPanel({ product, breakdown }: { product: Product; breakdown: ScoreSummary['breakdown'] }) {
+  return (
+    <View className="mt-3">
+      <View className="mb-3 p-4 rounded-xl bg-secondary">
+        <Text className="text-base">
+          {product.isOrganic ? 'Certified organic' : 'Conventional'} • Packaging:{' '}
+          {(product.packaging ?? ['N/A']).join(', ')}
+        </Text>
+      </View>
+      <BreakdownRow label="Organic & safety bonus" value={`+${breakdown.organic_safety} pts`} />
+      <BreakdownRow
+        label="Personalization"
+        value={`${breakdown.personalization >= 0 ? '+' : ''}${breakdown.personalization} pts`}
+      />
+      <BreakdownRow label="Category bonus" value={`+${breakdown.category_bonus} pts`} />
+    </View>
+  );
+}
+
+function SwapsPanel({ swaps, onOpen }: { swaps: Swap[]; onOpen: (id: string) => void }) {
+  if (!swaps || swaps.length === 0) {
+    return (
+      <View className="mt-3 p-4 rounded-xl bg-secondary">
+        <Text className="text-base">No alternatives available yet.</Text>
+      </View>
+    );
+  }
+  return (
+    <View className="mt-3">
+      <ThemeFlatList
+        data={swaps}
+        keyExtractor={(item) => item.id}
+        renderItem={({ item }) => (
+          <TouchableOpacity onPress={() => onOpen(item.id)} className="mb-3">
+            <View className="p-4 rounded-xl bg-secondary">
+              <View className="flex-row items-center">
+                <Image source={{ uri: item.image }} style={{ width: 64, height: 64, borderRadius: 8 }} />
+                <View className="ml-3 flex-1">
+                  <Text className="text-base font-semibold">{item.name}</Text>
+                  <Text className="text-sm opacity-70">{item.brand}</Text>
+                </View>
+                <ScoreChip score={item.score} />
+              </View>
+            </View>
+          </TouchableOpacity>
+        )}
+      />
+    </View>
+  );
+}
+
+// ---------- Tiny local helpers ----------
+
+function pctOf(value: number, goal: number) {
+  if (!goal) return 0;
+  return (value / goal) * 100;
+}
+
+function BreakdownRow({ label, value }: { label: string; value: string }) {
+  return (
+    <View className="mb-2 flex-row items-center justify-between">
+      <Text className="text-base">{label}</Text>
+      <Text className="text-base font-semibold">{value}</Text>
+    </View>
+  );
+}
+
+function RiskDot({ risk }: { risk: 'low' | 'moderate' | 'high' }) {
+  const color = risk === 'high' ? 'bg-rose-500' : risk === 'moderate' ? 'bg-amber-500' : 'bg-emerald-500';
+  return <View className={`h-3 w-3 rounded-full ${color}`} />;
+}
+
+function displayAdditive(product: Product, code: string) {
+  const found = product.additives.find((a) => a.code === code);
+  return found?.name ?? code;
 }

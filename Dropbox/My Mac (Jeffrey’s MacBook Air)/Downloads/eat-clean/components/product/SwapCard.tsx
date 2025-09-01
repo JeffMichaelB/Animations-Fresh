@@ -2,7 +2,7 @@ import React from 'react';
 import { View, TouchableOpacity, Image } from 'react-native';
 import ThemedText from '@/components/ThemedText';
 import Icon from '@/components/Icon';
-import { ScoreChip } from '@/components/score/ScoreChip';
+import ScoreChip from '@/components/score/ScoreChip';
 import { Product, Swap } from '@/lib/mock';
 import Card from '@/components/Card';
 
@@ -115,7 +115,7 @@ export const SwapCard: React.FC<SwapCardProps> = ({
           </ThemedText>
           
           {/* Health Score */}
-          <ScoreChip score={suggestedProduct.healthScore} showLabel={false} />
+          <ScoreChip score={suggestedProduct.healthScore} />
         </View>
       </View>
 
