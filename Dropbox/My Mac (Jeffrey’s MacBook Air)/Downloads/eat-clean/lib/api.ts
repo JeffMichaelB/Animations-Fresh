@@ -147,3 +147,11 @@ export async function addHealthMetric(metric: Omit<HealthMetric, 'id'>): Promise
     ...metric,
   };
 }
+
+// Scan history (for Scan Hub)
+export async function getRecentScans(): Promise<Product[]> {
+  await delay(MOCK_DELAY);
+  // Return the first 5 products as recently scanned items
+  const allProducts = getAllMockProducts();
+  return allProducts.slice(0, 5);
+}
