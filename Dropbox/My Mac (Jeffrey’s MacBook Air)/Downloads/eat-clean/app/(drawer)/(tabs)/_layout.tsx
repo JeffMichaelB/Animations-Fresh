@@ -21,13 +21,13 @@ export default function Layout() {
           paddingBottom: insets.bottom,
         }}
       >
-        {/* Home Tab */}
+        {/* Scan Tab */}
         <TabTrigger
           name="index"
           href="/"
           asChild
         >
-          <TabButton labelAnimated={true} icon="Home">Home</TabButton>
+          <TabButton labelAnimated={true} icon="Scan">Scan</TabButton>
         </TabTrigger>
 
         {/* History Tab */}
@@ -43,22 +43,22 @@ export default function Layout() {
           <ActionTab />
         </View>
 
-        {/* Top Tab */}
+        {/* Top Picks Tab */}
         <TabTrigger
           name="meals"
           href="/meals"
           asChild
         >
-          <TabButton labelAnimated={true} icon="List">Top</TabButton>
+          <TabButton labelAnimated={true} icon="Star">Top Picks</TabButton>
         </TabTrigger>
 
-        {/* Trends Tab */}
+        {/* Insights Tab */}
         <TabTrigger
           name="progress"
           href="/progress"
           asChild
         >
-          <TabButton labelAnimated={true} icon="TrendingUp">Trends</TabButton>
+          <TabButton labelAnimated={true} icon="BarChart3">Insights</TabButton>
         </TabTrigger>
 
 
