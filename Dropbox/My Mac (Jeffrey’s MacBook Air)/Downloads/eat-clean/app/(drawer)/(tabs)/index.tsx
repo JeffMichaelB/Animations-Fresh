@@ -1,5 +1,6 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { View, FlatList, ListRenderItem } from 'react-native';
+import { router } from 'expo-router';
 import ThemedText from 'components/ThemedText';
 import ThemedScroller from 'components/ThemeScroller';
 import useThemeColors from '@/app/contexts/ThemeColors';
@@ -54,8 +55,8 @@ export default function ScanHubScreen() {
       imageHeight={80}
       className="mb-3"
       onPress={() => {
-        // TODO: Navigate to product detail when implemented
-        console.log(`Product ${item.name} pressed`);
+        // Navigate to product detail screen
+        router.push(`/product/${item.id}`);
       }}
     />
   );
