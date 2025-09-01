@@ -9,15 +9,18 @@ import { ActionSheetRef } from 'react-native-actions-sheet';
 
 import ActionSheetThemed from '@/components/ActionSheetThemed';
 import Avatar from '@/components/Avatar';
+import BarcodeScanner from '@/components/BarcodeScanner';
 import { Button } from '@/components/Button';
 import Card from '@/components/Card';
 import Section from '@/components/layout/Section';
 import { getRecentScans } from '@/lib/api';
+import { getProductByBarcode } from '@/lib/mocks';
 import { Product } from '@/lib/mock';
 
 export default function ScanHubScreen() {
   const [recentScans, setRecentScans] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
+  const [showBarcodeScanner, setShowBarcodeScanner] = useState(false);
   const actionSheetRef = useRef<ActionSheetRef>(null);
 
   useEffect(() => {
@@ -44,10 +47,28 @@ export default function ScanHubScreen() {
     actionSheetRef.current?.hide();
     if (action === 'Photo OCR') {
       router.push('/ocr/capture');
+    } else if (action === 'Barcode') {
+      setShowBarcodeScanner(true);
     } else {
       // TODO: Navigate to actual scan screens when implemented
       console.log(`${action} action triggered`);
     }
+  };
+
+  const handleBarcodeScanned = async (barcode: string) => {
+    try {
+      // Look up product by barcode
+      const { product } = await getProductByBarcode(barcode);
+      router.push(`/product/${product.id}`);
+    } catch (error) {
+      console.error('Error looking up product:', error);
+      // Fallback to default product if not found
+      router.push('/product/123');
+    }
+  };
+
+  const closeBarcodeScanner = () => {
+    setShowBarcodeScanner(false);
   };
 
   const renderRecentScanItem: ListRenderItem<Product> = ({ item }) => (
@@ -165,6 +186,13 @@ export default function ScanHubScreen() {
           </View>
         </View>
       </ActionSheetThemed>
+
+      {/* Barcode Scanner Modal */}
+      <BarcodeScanner
+        isVisible={showBarcodeScanner}
+        onClose={closeBarcodeScanner}
+        onBarcodeScanned={handleBarcodeScanned}
+      />
     </>
   );
 }
