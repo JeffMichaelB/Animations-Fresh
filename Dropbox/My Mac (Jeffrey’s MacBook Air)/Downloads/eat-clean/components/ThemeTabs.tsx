@@ -56,6 +56,14 @@ const ThemeTabs: React.FC<ThemeTabsProps> = ({
         (child) => React.isValidElement(child) && child.type === ThemeTab
     );
 
+    // Extract tab names from props
+    const tabNames = tabs.map((tab) => {
+        if (React.isValidElement(tab) && tab.props && typeof tab.props === 'object' && 'name' in tab.props) {
+            return tab.props.name as string;
+        }
+        return 'Tab';
+    });
+
     const handleTabPress = (index: number) => {
         setActiveTab(index);
         tabContentRef.current?.scrollTo({
@@ -108,16 +116,16 @@ const ThemeTabs: React.FC<ThemeTabsProps> = ({
                                             activeOpacity={0.7} 
                                             className="h-full px-4 items-center justify-center relative" 
                                             onPress={() => handleTabPress(index)}
-                                        >
-                                            <ThemedText
-                                                className={`text-base ${activeTab === index ? 'text-highlight' : ''}`}
-                                            >
-                                                {tab.props.name}
-                                            </ThemedText>
-                                            {activeTab === index && (
-                                                <View className='absolute bottom-0 h-[2px] w-full bg-highlight' />
-                                            )}
-                                        </TouchableOpacity>
+                                                                >
+                            <ThemedText
+                                className={`text-base ${activeTab === index ? 'text-highlight' : ''}`}
+                            >
+                                {tabNames[index]}
+                            </ThemedText>
+                            {activeTab === index && (
+                                <View className='absolute bottom-0 h-[2px] w-full bg-highlight' />
+                            )}
+                        </TouchableOpacity>
                                     </Animated.View>
                                 );
                             })}
@@ -135,16 +143,16 @@ const ThemeTabs: React.FC<ThemeTabsProps> = ({
                                             activeOpacity={0.7} 
                                             className="flex-1 px-3 items-center justify-center relative" 
                                             onPress={() => handleTabPress(index)}
-                                        >
-                                            <ThemedText
-                                                className={`text-base ${activeTab === index ? 'text-highlight' : ''}`}
-                                            >
-                                                {tab.props.name}
-                                            </ThemedText>
-                                            {activeTab === index && (
-                                                <View className='absolute bottom-0 h-[2px] w-full bg-highlight' />
-                                            )}
-                                        </TouchableOpacity>
+                                                                >
+                            <ThemedText
+                                className={`text-base ${activeTab === index ? 'text-highlight' : ''}`}
+                            >
+                                {tabNames[index]}
+                            </ThemedText>
+                            {activeTab === index && (
+                                <View className='absolute bottom-0 h-[2px] w-full bg-highlight' />
+                            )}
+                        </TouchableOpacity>
                                     </Animated.View>
                                 );
                             })}

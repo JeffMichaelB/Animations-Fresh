@@ -220,7 +220,7 @@ function AdditivesPanel({ product, breakdown }: { product: Product; breakdown: a
           <ThemedText className="text-base">No flagged additives.</ThemedText>
         </View>
       ) : (
-        items.map((it) => (
+        items.map((it: any) => (
           <View key={it.code} className="mb-3 p-4 rounded-xl bg-secondary">
             <View className="flex-row items-center justify-between">
               <View className="flex-row items-center">
