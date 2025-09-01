@@ -42,8 +42,12 @@ export default function ScanHubScreen() {
 
   const handleScanAction = (action: string) => {
     actionSheetRef.current?.hide();
-    // TODO: Navigate to actual scan screens when implemented
-    console.log(`${action} action triggered`);
+    if (action === 'Photo OCR') {
+      router.push('/ocr/capture');
+    } else {
+      // TODO: Navigate to actual scan screens when implemented
+      console.log(`${action} action triggered`);
+    }
   };
 
   const renderRecentScanItem: ListRenderItem<Product> = ({ item }) => (
@@ -93,7 +97,7 @@ export default function ScanHubScreen() {
               iconStart="Camera"
               variant="outline"
               className="flex-1"
-              onPress={openScanOptions}
+              onPress={() => router.push('/ocr/capture')}
             />
           </View>
           <Button
