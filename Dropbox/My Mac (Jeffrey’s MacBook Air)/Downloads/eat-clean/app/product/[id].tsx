@@ -143,7 +143,7 @@ export default function ProductDetailScreen() {
 
 // ---------- Panels (local, simple & self-contained) ----------
 
-function NutritionPanel({ product, breakdown }: { product: Product; breakdown: ScoreSummary['breakdown'] }) {
+function NutritionPanel({ product, breakdown }: { product: Product; breakdown: any }) {
   const n = product.nutrition.perServing;
   const micros = product.nutrition.micros ?? {};
 
@@ -211,7 +211,7 @@ function NutritionPanel({ product, breakdown }: { product: Product; breakdown: S
   );
 }
 
-function AdditivesPanel({ product, breakdown }: { product: Product; breakdown: ScoreSummary['breakdown'] }) {
+function AdditivesPanel({ product, breakdown }: { product: Product; breakdown: any }) {
   const items = breakdown.additives_processing.items;
   return (
     <View className="mt-3">
@@ -244,7 +244,7 @@ function AdditivesPanel({ product, breakdown }: { product: Product; breakdown: S
   );
 }
 
-function OrganicPanel({ product, breakdown }: { product: Product; breakdown: ScoreSummary['breakdown'] }) {
+function OrganicPanel({ product, breakdown }: { product: Product; breakdown: any }) {
   return (
     <View className="mt-3">
       <View className="mb-3 p-4 rounded-xl bg-secondary">
