@@ -15,6 +15,7 @@ import Card from '@/components/Card';
 import Section from '@/components/layout/Section';
 import { getRecentScans } from '@/lib/api';
 import { getProductByBarcode } from '@/lib/api';
+import { showError } from '@/lib/toast';
 import { Product } from '@/lib/mock';
 
 export default function ScanHubScreen() {
@@ -62,6 +63,7 @@ export default function ScanHubScreen() {
       router.push(`/product/${product.id}`);
     } catch (error) {
       console.error('Error looking up product:', error);
+      showError('Product not found in our database. Showing similar product instead.');
       // Fallback to default product if not found
       router.push('/product/123');
     }

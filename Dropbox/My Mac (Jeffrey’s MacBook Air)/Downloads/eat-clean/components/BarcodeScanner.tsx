@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { View, Text, TouchableOpacity, Alert, Linking } from 'react-native';
 import { BarCodeScanner } from 'expo-barcode-scanner';
 import { useThemeColors } from '../app/contexts/ThemeColors';
+import { showError } from '../lib/toast';
 import ThemedText from './ThemedText';
 import Icon from './Icon';
 import { Button } from './Button';
@@ -25,7 +26,12 @@ export default function BarcodeScanner({ isVisible, onClose, onBarcodeScanned }:
 
   const requestCameraPermission = async () => {
     const { status } = await BarCodeScanner.requestPermissionsAsync();
-    setHasPermission(status === 'granted');
+    const granted = status === 'granted';
+    setHasPermission(granted);
+    
+    if (!granted && status === 'denied') {
+      showError('Camera permission is required to scan barcodes. Please enable it in settings.');
+    }
   };
 
   const handleBarCodeScanned = ({ type, data }: { type: string; data: string }) => {
