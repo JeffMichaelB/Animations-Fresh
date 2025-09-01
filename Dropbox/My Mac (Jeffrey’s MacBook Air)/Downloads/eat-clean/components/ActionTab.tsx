@@ -6,6 +6,7 @@ import { ActionSheetRef } from "react-native-actions-sheet";
 import ThemedText from "./ThemedText";
 import { Link } from "expo-router";
 import Grid from "./layout/Grid";
+import { SHOW_FITNESS } from "@/constants/flags";
 
 const ActionTab = () => {
     const actionSheetRef = useRef<ActionSheetRef>(null);
@@ -34,13 +35,24 @@ const ActionTab = () => {
                 }}
             >
                 <View className="p-global">
-                    <Grid columns={2} spacing={10}>
-                        <ActionItem onPress={() => actionSheetRef.current?.hide()} href="/screens/add-workout" label="Workout" icon="BicepsFlexed" />
-                        <ActionItem onPress={() => actionSheetRef.current?.hide()} href="/screens/add-meal" label="Meal" icon="Apple" />
-                        <ActionItem onPress={() => actionSheetRef.current?.hide()} href="/screens/add-water" label="Water" icon="Droplet" />
-                        <ActionItem onPress={() => actionSheetRef.current?.hide()} href="/screens/add-weight" label="Weight" icon="Scale" />
-                    </Grid>
-
+                    {SHOW_FITNESS ? (
+                        <Grid columns={2} spacing={10}>
+                            <ActionItem onPress={() => actionSheetRef.current?.hide()} href="/screens/add-workout" label="Workout" icon="BicepsFlexed" />
+                            <ActionItem onPress={() => actionSheetRef.current?.hide()} href="/screens/add-meal" label="Meal" icon="Apple" />
+                            <ActionItem onPress={() => actionSheetRef.current?.hide()} href="/screens/add-water" label="Water" icon="Droplet" />
+                            <ActionItem onPress={() => actionSheetRef.current?.hide()} href="/screens/add-weight" label="Weight" icon="Scale" />
+                        </Grid>
+                    ) : (
+                        <View className="py-8 items-center">
+                            <Icon name="Zap" size={48} className="mb-4 opacity-30" />
+                            <ThemedText className="text-center text-gray-500 mb-2">
+                                Quick Actions Coming Soon
+                            </ThemedText>
+                            <ThemedText className="text-center text-gray-400 text-sm">
+                                Additional features will be available here
+                            </ThemedText>
+                        </View>
+                    )}
                 </View>
 
             </ActionSheetThemed>

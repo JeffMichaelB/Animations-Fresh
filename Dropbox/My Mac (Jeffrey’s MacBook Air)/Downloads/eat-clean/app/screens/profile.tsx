@@ -11,6 +11,7 @@ import ThemeToggle from '@/components/ThemeToggle';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Button } from '@/components/Button';
 import { Link } from 'expo-router';
+import { SHOW_DEVICES } from '@/constants/flags';
 
 export default function ProfileScreen() {
     return (
@@ -43,7 +44,9 @@ export default function ProfileScreen() {
                 <View style={shadowPresets.medium} className='bg-secondary rounded-2xl mt-4'>
                     <ListLink className='px-5' hasBorder title="Settings" description='Manage your account settings' icon="Settings" href="/screens/edit-profile" />
                     <ListLink className='px-5' hasBorder title="Subscription" description='Renews July 25, 2025' icon="Trophy" href="/screens/subscription" />
-                    <ListLink className='px-5' hasBorder title="Devices" description='Garmin + Apple Watch' icon="Watch" href="/screens/devices" />
+                    {SHOW_DEVICES && (
+                        <ListLink className='px-5' hasBorder title="Devices" description='Garmin + Apple Watch' icon="Watch" href="/screens/devices" />
+                    )}
                     <ListLink className='px-5' hasBorder title="Help" description='Get help' icon="HelpCircle" href="/screens/help" />
                     <ListLink className='px-5' hasBorder title="Onboarding" description='Complete onboarding' icon="Star" href="/screens/onboarding-start" />
                     <ListLink className='px-5' title="Logout" description='Logout of your account' icon="LogOut" href="/screens/welcome" />
