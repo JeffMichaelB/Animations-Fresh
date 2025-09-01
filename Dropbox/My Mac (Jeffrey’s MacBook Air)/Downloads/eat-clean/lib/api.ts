@@ -259,3 +259,75 @@ function getCategoryBrand(index: number): string {
   const brands = ['Whole Foods', 'Organic Valley', 'Simply Organic', 'Nature\'s Path', 'Clif Bar', 'KIND', 'Annie\'s', 'Blue Diamond'];
   return brands[index % brands.length];
 }
+
+// Weekly insights interface for Insights tab
+export interface WeeklyInsights {
+  avgSugarPerServing: {
+    weeklyData: number[]; // 7 days of average sugar per serving (grams)
+    currentWeekAvg: number;
+    previousWeekAvg: number;
+    trend: 'up' | 'down' | 'stable';
+  };
+  ultraProcessedPercentage: {
+    percentage: number; // 0-100
+    totalProducts: number;
+    ultraProcessedCount: number;
+    trend: 'up' | 'down' | 'stable';
+  };
+  categoriesScanned: {
+    categories: string[];
+    scanCounts: number[];
+    totalScans: number;
+    mostScannedCategory: string;
+  };
+  coachNote: {
+    title: string;
+    message: string;
+    type: 'positive' | 'neutral' | 'improvement';
+  };
+}
+
+export async function getWeeklyInsights(): Promise<WeeklyInsights> {
+  await delay(MOCK_DELAY);
+  
+  // Mock data for last 7 days of sugar intake (grams per serving)
+  const sugarData = [12, 8, 15, 6, 11, 9, 7]; // Generally trending down
+  const currentWeekAvg = sugarData.reduce((sum, val) => sum + val, 0) / sugarData.length;
+  const previousWeekAvg = 13.2; // Previous week was higher
+  
+  // Mock ultra-processed percentage
+  const totalProducts = 47;
+  const ultraProcessedCount = 12;
+  const ultraProcessedPercentage = (ultraProcessedCount / totalProducts) * 100;
+  
+  // Mock category scan data
+  const categories = ['Snacks', 'Drinks', 'Cereal', 'Yogurt', 'Bread', 'Sauces'];
+  const scanCounts = [15, 12, 8, 7, 3, 2]; // Snacks and drinks are most scanned
+  const totalScans = scanCounts.reduce((sum, count) => sum + count, 0);
+  
+  return {
+    avgSugarPerServing: {
+      weeklyData: sugarData,
+      currentWeekAvg: Math.round(currentWeekAvg * 10) / 10,
+      previousWeekAvg,
+      trend: currentWeekAvg < previousWeekAvg ? 'down' : currentWeekAvg > previousWeekAvg ? 'up' : 'stable'
+    },
+    ultraProcessedPercentage: {
+      percentage: Math.round(ultraProcessedPercentage),
+      totalProducts,
+      ultraProcessedCount,
+      trend: ultraProcessedPercentage < 30 ? 'down' : ultraProcessedPercentage > 40 ? 'up' : 'stable'
+    },
+    categoriesScanned: {
+      categories,
+      scanCounts,
+      totalScans,
+      mostScannedCategory: categories[0]
+    },
+    coachNote: {
+      title: 'Great progress this week!',
+      message: 'Your sugar intake has decreased by 18% compared to last week. You\'re making excellent choices by scanning more whole foods and avoiding ultra-processed options. Keep focusing on reading labels - it\'s clearly working!',
+      type: 'positive'
+    }
+  };
+}

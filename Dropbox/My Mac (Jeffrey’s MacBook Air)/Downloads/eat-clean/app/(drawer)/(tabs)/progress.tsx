@@ -1,241 +1,204 @@
-import React, { useState } from 'react';
-import { View, Pressable, Dimensions, Image } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { View } from 'react-native';
 import ThemedText from 'components/ThemedText';
 import ThemedScroller from 'components/ThemeScroller';
 import Icon from 'components/Icon';
 import Header from 'components/Header';
-import { Link } from 'expo-router';
 import Section from '@/components/layout/Section';
-import { LineChart } from 'react-native-chart-kit';
-import useThemeColors from '@/app/contexts/ThemeColors';
-import Animated, { useSharedValue, useAnimatedStyle, withTiming, Easing } from 'react-native-reanimated';
-import { useFocusEffect } from '@react-navigation/native';
+import { SmallChartCard } from '@/components/SmallChartCard';
+import { SmallCircleCard } from '@/components/SmallCircleCard';
+import BarChartCard from '@/components/BarChartCard';
+import { getWeeklyInsights, WeeklyInsights } from '@/lib/api';
 import Avatar from '@/components/Avatar';
 
-const { width } = Dimensions.get('window');
+export default function InsightsScreen() {
+  const [insights, setInsights] = useState<WeeklyInsights | null>(null);
+  const [loading, setLoading] = useState(true);
 
-export default function TrendsScreen() {
+  useEffect(() => {
+    loadInsights();
+  }, []);
+
+  const loadInsights = async () => {
+    try {
+      setLoading(true);
+      const data = await getWeeklyInsights();
+      setInsights(data);
+    } catch (error) {
+      console.error('Error loading insights:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const getTrendIcon = (trend: 'up' | 'down' | 'stable') => {
+    switch (trend) {
+      case 'up': return 'TrendingUp';
+      case 'down': return 'TrendingDown';
+      case 'stable': return 'Minus';
+    }
+  };
+
+  const getTrendColor = (trend: 'up' | 'down' | 'stable', isGoodDirection = false) => {
+    if (trend === 'stable') return '#6b7280';
+    if (isGoodDirection) {
+      return trend === 'down' ? '#10b981' : '#ef4444'; // Green for down (good), red for up (bad)
+    } else {
+      return trend === 'up' ? '#10b981' : '#ef4444'; // Green for up (good), red for down (bad)
+    }
+  };
+
+  if (loading) {
+    return (
+      <>
+        <Header
+          title="Weekly Insights"
+          className='bg-secondary'
+          leftComponent={<Avatar src={require('@/assets/img/user-3.jpg')} size="sm" link="/screens/profile" />}
+        />
+        <View className="flex-1 justify-center items-center">
+          <ThemedText className="text-gray-500">Loading insights...</ThemedText>
+        </View>
+      </>
+    );
+  }
+
+  if (!insights) {
+    return (
+      <>
+        <Header
+          title="Weekly Insights"
+          className='bg-secondary'
+          leftComponent={<Avatar src={require('@/assets/img/user-3.jpg')} size="sm" link="/screens/profile" />}
+        />
+        <View className="flex-1 justify-center items-center">
+          <ThemedText className="text-gray-500">Unable to load insights</ThemedText>
+        </View>
+      </>
+    );
+  }
+
   return (
     <>
       <Header
+        title="Weekly Insights"
         className='bg-secondary'
         leftComponent={<Avatar src={require('@/assets/img/user-3.jpg')} size="sm" link="/screens/profile" />}
-        rightComponents={[<Icon name="PlusCircle" size={24} href="/screens/weight-entry" className="text-light-text dark:text-dark-text" />]}
+        rightComponents={[
+          <Icon key="refresh" name="RefreshCw" size={24} className="text-light-text dark:text-dark-text" onPress={loadInsights} />
+        ]}
       />
-      <ThemedScroller className="flex-1 !px-0">
-        <View className='px-global bg-secondary '>
-          <Section title="Weight progress" subtitle='Past 30 days' titleSize='3xl' className=' mt-10 mb-2'></Section>
-          <WeightLossChart />
+      
+      <ThemedScroller className="flex-1">
+        {/* Header Section */}
+        <View className="px-4 py-6 bg-secondary">
+          <Section 
+            title="Your Week at a Glance" 
+            subtitle="Based on your scanning activity"
+            titleSize="3xl" 
+            className="mb-0"
+          />
         </View>
-        <View className='px-global mt-4'>
-          <ThemedText className='text-lg font-semibold'>Entries</ThemedText>
-          <ProgressCard day='Wednesday, 18 June' weight='75.2' photo={require('@/assets/img/progress.png')} />
-          <ProgressCard day='Tuesday, 17 June' weight='75.2' photo={require('@/assets/img/progress-2.png')} />
-          <ProgressCard day='Monday, 16 June' weight='75.2' photo={require('@/assets/img/progress-2.png')} />
-          <ProgressCard day='Sunday, 15 June' weight='75.2' photo={require('@/assets/img/progress-2.png')} />
-          <ProgressCard day='Saturday, 14 June' weight='75.2' />
-          <ProgressCard day='Friday, 13 June' weight='75.2' />
-          <ProgressCard day='Thursday, 12 June' weight='75.2' />
-          <ProgressCard day='Wednesday, 11 June' weight='75.2' />
+
+        {/* Chart Cards */}
+        <View className="px-4 mt-6">
+          {/* Sugar Per Serving - Line Chart */}
+          <SmallChartCard
+            title="Avg Sugar Per Serving"
+            subtitle="Past 7 days"
+            data={insights.avgSugarPerServing.weeklyData}
+            lineColor={getTrendColor(insights.avgSugarPerServing.trend, true)}
+            value={insights.avgSugarPerServing.currentWeekAvg.toString()}
+            unit="g"
+            height={100}
+          />
+
+          {/* Ultra-Processed Percentage - Circle Chart */}
+          <View className="mt-4">
+            <SmallCircleCard
+              title="Ultra-Processed Foods"
+              subtitle={`${insights.ultraProcessedPercentage.ultraProcessedCount} of ${insights.ultraProcessedPercentage.totalProducts} products scanned`}
+              percentage={insights.ultraProcessedPercentage.percentage}
+              circleColor={insights.ultraProcessedPercentage.percentage > 30 ? '#ef4444' : '#10b981'}
+              size={90}
+            />
+          </View>
+
+          {/* Categories Scanned - Bar Chart */}
+          <View className="mt-4">
+            <View className="bg-secondary rounded-lg p-4">
+              <ThemedText className="font-bold text-xl mb-1">
+                Categories Scanned
+              </ThemedText>
+              <ThemedText className="text-sm opacity-50 mb-4">
+                {insights.categoriesScanned.totalScans} total scans this week
+              </ThemedText>
+              
+              <BarChartCard
+                data={insights.categoriesScanned.scanCounts}
+                labels={insights.categoriesScanned.categories}
+                showXAxis={true}
+                showYAxis={true}
+                barColor="#10b981"
+                height={180}
+              />
+              
+              <View className="flex-row justify-between items-center mt-4 pt-4 border-t border-border">
+                <View>
+                  <ThemedText className="text-sm opacity-60">Most Scanned</ThemedText>
+                  <ThemedText className="font-semibold">
+                    {insights.categoriesScanned.mostScannedCategory}
+                  </ThemedText>
+                </View>
+                <Icon name="ChevronRight" size={20} className="opacity-30" />
+              </View>
+            </View>
+          </View>
+
+          {/* Coach Note */}
+          <View className="mt-6 mb-8">
+            <View className={`p-4 rounded-xl ${
+              insights.coachNote.type === 'positive' ? 'bg-green-50 dark:bg-green-900/20' :
+              insights.coachNote.type === 'improvement' ? 'bg-amber-50 dark:bg-amber-900/20' :
+              'bg-blue-50 dark:bg-blue-900/20'
+            }`}>
+              <View className="flex-row items-center mb-3">
+                <View className={`w-8 h-8 rounded-full items-center justify-center mr-3 ${
+                  insights.coachNote.type === 'positive' ? 'bg-green-100 dark:bg-green-800' :
+                  insights.coachNote.type === 'improvement' ? 'bg-amber-100 dark:bg-amber-800' :
+                  'bg-blue-100 dark:bg-blue-800'
+                }`}>
+                  <Icon 
+                    name={insights.coachNote.type === 'positive' ? 'CheckCircle' : insights.coachNote.type === 'improvement' ? 'AlertCircle' : 'Info'} 
+                    size={16} 
+                    className={`${
+                      insights.coachNote.type === 'positive' ? 'text-green-600 dark:text-green-300' :
+                      insights.coachNote.type === 'improvement' ? 'text-amber-600 dark:text-amber-300' :
+                      'text-blue-600 dark:text-blue-300'
+                    }`}
+                  />
+                </View>
+                <ThemedText className={`font-semibold text-lg ${
+                  insights.coachNote.type === 'positive' ? 'text-green-800 dark:text-green-200' :
+                  insights.coachNote.type === 'improvement' ? 'text-amber-800 dark:text-amber-200' :
+                  'text-blue-800 dark:text-blue-200'
+                }`}>
+                  {insights.coachNote.title}
+                </ThemedText>
+              </View>
+              
+              <ThemedText className={`text-sm leading-relaxed ${
+                insights.coachNote.type === 'positive' ? 'text-green-700 dark:text-green-300' :
+                insights.coachNote.type === 'improvement' ? 'text-amber-700 dark:text-amber-300' :
+                'text-blue-700 dark:text-blue-300'
+              }`}>
+                {insights.coachNote.message}
+              </ThemedText>
+            </View>
+          </View>
         </View>
       </ThemedScroller>
     </>
-  )
-}
-
-interface WeightLossChartProps {
-  className?: string;
-}
-
-const WeightLossChart: React.FC<WeightLossChartProps> = ({
-  className = ''
-}) => {
-  const colors = useThemeColors();
-  const [tooltipPos, setTooltipPos] = useState({ x: 0, y: 0, visible: false, value: 0 });
-
-  const animatedWidth = useSharedValue(0);
-
-  useFocusEffect(
-    React.useCallback(() => {
-      animatedWidth.value = 0;
-      animatedWidth.value = withTiming(width, { duration: 2000, easing: Easing.bezier(0.25, 0.1, 0.25, 1.0) });
-    }, [])
   );
-
-  const animatedStyle = useAnimatedStyle(() => ({
-    width: animatedWidth.value,
-  }));
-
-  // Mock weight data for past month (30 days) - more realistic with daily fluctuations
-  const weightData = [
-    75.2, 75.2, 75.2, 75.0, 74.9, 74.9, 74.9, 74.8, 74.7, 74.7,
-    74.8, 74.8, 74.8, 74.7, 74.6, 74.5, 74.4, 74.3, 74.2, 74.1,
-    74.1, 73.9, 73.9, 73.9, 73.8, 73.8, 73.8, 73.7, 73.7, 73.6,
-  ];
-
-  // Calculate statistics
-  const currentWeight = weightData[weightData.length - 1];
-  const startingWeight = weightData[0];
-  const weightLost = startingWeight - currentWeight;
-
-  const chartData = {
-    labels: ['1', '', '', '', '', '5', '', '', '', '', '10', '', '', '', '', '15', '', '', '', '', '20', '', '', '', '', '25', '', '', '', '', '30'],
-    datasets: [
-      {
-        data: weightData,
-        color: () => colors.highlight,
-        strokeWidth: 3,
-      }
-    ]
-  };
-
-  const chartConfig = {
-    backgroundColor: 'transparent',
-    backgroundGradientFrom: 'transparent',
-    backgroundGradientTo: 'transparent',
-    backgroundGradientFromOpacity: 0,
-    backgroundGradientToOpacity: 0,
-    decimalPlaces: 1,
-    color: () => colors.highlight,
-    labelColor: () => colors.text,
-    style: {
-      borderRadius: 0,
-    },
-    fillShadowGradient: colors.highlight,
-    fillShadowGradientOpacity: 1,
-    propsForDots: {
-      r: '6',
-      strokeWidth: '2',
-      fill: "transparent",
-      stroke: "transparent",
-    },
-    propsForBackgroundLines: {
-      strokeWidth: 1,
-      stroke: colors.isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)',
-      strokeDasharray: '',
-    },
-    propsForVerticalLines: {
-      strokeWidth: 0,
-      stroke: 'transparent',
-    },
-    propsForHorizontalLines: {
-      strokeWidth: 1,
-      stroke: colors.isDark ? 'rgba(255, 255, 255, 0.2)' : 'rgba(0, 0, 0, 0.4)',
-    },
-    formatYLabel: (yValue: string) => `${yValue}kg`,
-    withHorizontalLabels: true,
-    withVerticalLabels: true,
-  };
-
-  return (
-    <View className={className}>
-      {/* Header Stats */}
-      <View className="mb-6">
-
-        <View className="flex-row justify-between mb-2 pt-6 mt-6 border-t border-border">
-          <View>
-            <ThemedText className="text-sm opacity-60 mb-1">Current Weight</ThemedText>
-            <View className="flex-row items-end">
-              <ThemedText className="text-4xl font-bold">{currentWeight}</ThemedText>
-              <ThemedText className="text-lg opacity-60 ml-1 mb-1">kg</ThemedText>
-            </View>
-          </View>
-          <View>
-            <ThemedText className="text-sm opacity-60 mb-1">Weight Lost</ThemedText>
-            <View className="flex-row items-end">
-              <Icon className='-translate-y-px' name="ArrowDownLeft" size={20} color={colors.highlight} />
-              <ThemedText className="text-4xl font-bold text-green-600">{weightLost.toFixed(1)}</ThemedText>
-              <ThemedText className="text-lg opacity-60 ml-1 mb-1">kg</ThemedText>
-            </View>
-          </View>
-        </View>
-
-      </View>
-
-      {/* Chart */}
-      <View className="-ml-4">
-        <Animated.View className="overflow-hidden"
-          style={animatedStyle}
-        >
-          <LineChart
-            data={chartData}
-            width={width - 30}
-            height={300}
-            chartConfig={chartConfig}
-            withDots={true}
-            withShadow={false}
-            withInnerLines={true}
-            withOuterLines={true}
-            withHorizontalLabels={true}
-            withVerticalLabels={true}
-            withVerticalLines={false}
-            bezier
-            onDataPointClick={(data) => {
-              setTooltipPos({
-                x: data.x,
-                y: data.y,
-                visible: true,
-                value: data.value
-              });
-              // Hide tooltip after 2 seconds
-              setTimeout(() => {
-                setTooltipPos(prev => ({ ...prev, visible: false }));
-              }, 2000);
-            }}
-            decorator={() => {
-              return tooltipPos.visible ? (
-                <View
-                  style={{
-                    position: 'absolute',
-                    left: tooltipPos.x - 25,
-                    top: tooltipPos.y - 50,
-                    backgroundColor: colors.isDark ? '#1f1f1f' : '#ffffff',
-                    padding: 10,
-                    borderRadius: 8,
-                    borderWidth: 1,
-                    borderColor: colors.isDark ? '#404040' : '#e0e0e0',
-                    shadowColor: '#000',
-                    shadowOffset: { width: 0, height: 2 },
-                    shadowOpacity: 0.25,
-                    shadowRadius: 4,
-                    elevation: 5,
-                    zIndex: 1000,
-                  }}
-                >
-                  <ThemedText className="text-sm font-bold">
-                    {tooltipPos.value}kg
-                  </ThemedText>
-                </View>
-              ) : null;
-            }}
-            style={{
-              borderRadius: 0,
-              backgroundColor: 'transparent',
-              marginLeft: -10,
-            }}
-          />
-        </Animated.View>
-      </View>
-    </View>
-  );
-};
-
-const ProgressCard = (props: any) => {
-  return (
-    <Link asChild href="/screens/weight-entry">
-      <Pressable className="bg-secondary flex-row items-center rounded-lg p-4 mt-4 justify-between">
-        <View>
-          <ThemedText className='text-base'>{props.day}</ThemedText>
-          <ThemedText className='opacity-60'>{props.weight}kg</ThemedText>
-        </View>
-        {props.photo ?
-          <Image source={props.photo} className="w-12 h-12 rounded-lg bg-background" style={{ resizeMode: 'cover' }} />
-          :
-          <View className='w-12 h-12 rounded-lg bg-background items-center justify-center'>
-            <Icon name="Image" size={16} className="opacity-50" />
-          </View>
-        }
-      </Pressable>
-    </Link>
-  )
 }
+
