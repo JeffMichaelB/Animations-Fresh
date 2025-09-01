@@ -13,7 +13,7 @@ import {
   getScore,
   type Product,
   type ScoreSummary,
-} from '../../../lib/mocks';
+} from '../../../lib/api';
 
 type ProductWithScore = {
   product: Product;

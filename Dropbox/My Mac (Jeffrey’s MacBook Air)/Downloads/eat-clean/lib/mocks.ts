@@ -89,6 +89,20 @@ export type WeeklyInsights = {
   coachNote: string;
 };
 
+export type ScanHistoryItem = Pick<Product, 'id' | 'name' | 'brand' | 'image' | 'category'> & {
+  score: number;
+  scannedAt: string;
+};
+
+export type TopPickCategory = Product['category'];
+
+export const TOP_PICK_CATEGORIES: TopPickCategory[] = [
+  'Yogurt',
+  'Cereal', 
+  'Snacks',
+  'Drinks'
+];
+
 // ---------- Deterministic Fixtures ----------
 
 const PRODUCTS: Record<string, Product> = {
