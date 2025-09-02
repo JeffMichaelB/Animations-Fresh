@@ -5,10 +5,12 @@ import { router } from 'expo-router';
 import React, { useState, useEffect } from 'react';
 import { View, FlatList, ListRenderItem, Image, TouchableOpacity } from 'react-native';
 
+import type { ScanHistoryItem } from '../../types/domain';
+
 import Avatar from '@/components/Avatar';
 import { Chip } from '@/components/Chip';
 import ScoreChip from '@/components/score/ScoreChip';
-import { getScanHistory, ScanHistoryItem } from '@/lib/api';
+import { getScanHistory } from '@/lib/api';
 
 type ScoreFilter = 'all' | 'great' | 'good' | 'limit' | 'avoid';
 
@@ -66,8 +68,8 @@ export default function ScanHistoryScreen() {
       return;
     }
 
-    const filtered = scanHistory.filter((item) => {
-      const score = item.product.healthScore;
+    const filtered = scanHistory.filter((item: ScanHistoryItem) => {
+      const score = item.score;
       return score >= (selectedFilter.minScore || 0) && score <= (selectedFilter.maxScore || 100);
     });
 
@@ -108,17 +110,13 @@ export default function ScanHistoryScreen() {
 
   const renderScanHistoryItem: ListRenderItem<ScanHistoryItem> = ({ item }) => (
     <TouchableOpacity
-      onPress={() => router.push(`/product/${item.product.id}`)}
+      onPress={() => router.push(`/product/${item.id}`)}
       className="flex-row items-center p-4 bg-background border-b border-border"
       activeOpacity={0.7}
     >
       {/* Product Image */}
       <Image
-        source={
-          item.product.imageUrl
-            ? { uri: item.product.imageUrl }
-            : require('@/assets/img/service-1.jpg')
-        }
+        source={item.image ? { uri: item.image } : require('@/assets/img/service-1.jpg')}
         className="w-16 h-16 rounded-lg mr-4"
         resizeMode="cover"
       />
@@ -128,19 +126,17 @@ export default function ScanHistoryScreen() {
         <View className="flex-row items-start justify-between mb-1">
           <View className="flex-1 mr-3">
             <ThemedText className="text-base font-semibold mb-1" numberOfLines={1}>
-              {item.product.name}
+              {item.name}
             </ThemedText>
             <ThemedText className="text-sm text-gray-600 dark:text-gray-400 mb-2" numberOfLines={1}>
-              {item.product.brand} • {item.product.category}
+              {item.brand} • {item.category}
             </ThemedText>
           </View>
-          <ScoreChip score={item.product.healthScore} />
+          <ScoreChip score={item.score} />
         </View>
 
         {/* Scan Details */}
         <View className="flex-row items-center">
-          <Icon name={getScanMethodIcon(item.scanMethod)} size={12} className="mr-1 opacity-60" />
-          <ThemedText className="text-xs text-gray-500 mr-3">{item.scanMethod}</ThemedText>
           <ThemedText className="text-xs text-gray-500">
             {formatScanDate(item.scannedAt)}
           </ThemedText>

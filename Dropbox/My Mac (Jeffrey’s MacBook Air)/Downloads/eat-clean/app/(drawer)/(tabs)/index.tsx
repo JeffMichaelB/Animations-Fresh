@@ -7,21 +7,23 @@ import React, { useState, useEffect, useRef } from 'react';
 import { View, FlatList, ListRenderItem, Image, TouchableOpacity } from 'react-native';
 import { ActionSheetRef } from 'react-native-actions-sheet';
 
+import type { RecentScan } from '../../types/domain';
+
 import ActionSheetThemed from '@/components/ActionSheetThemed';
 import Avatar from '@/components/Avatar';
 import BarcodeScanner from '@/components/BarcodeScanner';
 import { Button } from '@/components/Button';
 import Card from '@/components/Card';
 import Section from '@/components/layout/Section';
-import { getRecentScans } from '@/lib/api';
-import { getProductByBarcode } from '@/lib/api';
+import ScannerSheet from '@/components/scan/ScannerSheet';
+import { getRecentScans, getProductByBarcode } from '@/lib/api';
 import { showError } from '@/lib/toast';
-import { Product } from '@/lib/mock';
 
 export default function ScanHubScreen() {
-  const [recentScans, setRecentScans] = useState<Product[]>([]);
+  const [recentScans, setRecentScans] = useState<RecentScan[]>([]);
   const [loading, setLoading] = useState(true);
   const [showBarcodeScanner, setShowBarcodeScanner] = useState(false);
+  const [showScannerSheet, setShowScannerSheet] = useState(false);
   const actionSheetRef = useRef<ActionSheetRef>(null);
 
   useEffect(() => {
@@ -49,7 +51,7 @@ export default function ScanHubScreen() {
     if (action === 'Photo OCR') {
       router.push('/ocr/capture');
     } else if (action === 'Barcode') {
-      setShowBarcodeScanner(true);
+      setShowScannerSheet(true);
     } else {
       // TODO: Navigate to actual scan screens when implemented
       console.log(`${action} action triggered`);
@@ -73,11 +75,11 @@ export default function ScanHubScreen() {
     setShowBarcodeScanner(false);
   };
 
-  const renderRecentScanItem: ListRenderItem<Product> = ({ item }) => (
+  const renderRecentScanItem: ListRenderItem<RecentScan> = ({ item }) => (
     <Card
       title={item.name}
-      description={`${item.brand} • ${item.category}`}
-      image={item.imageUrl || require('@/assets/img/service-1.jpg')}
+      description={`${item.brand} • Score: ${item.score}`}
+      image={item.image || require('@/assets/img/service-1.jpg')}
       onPress={() => {
         router.push(`/product/${item.id}`);
       }}
@@ -194,6 +196,13 @@ export default function ScanHubScreen() {
         isVisible={showBarcodeScanner}
         onClose={closeBarcodeScanner}
         onBarcodeScanned={handleBarcodeScanned}
+      />
+
+      {/* New Scanner Sheet */}
+      <ScannerSheet
+        isOpen={showScannerSheet}
+        onClose={() => setShowScannerSheet(false)}
+        onScanned={handleBarcodeScanned}
       />
     </>
   );

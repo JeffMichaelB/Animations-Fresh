@@ -1,11 +1,12 @@
+import { BarCodeScanner } from 'expo-barcode-scanner';
 import React, { useState, useEffect } from 'react';
 import { View, Text, TouchableOpacity, Alert, Linking } from 'react-native';
-import { BarCodeScanner } from 'expo-barcode-scanner';
+
+import { Button } from './Button';
+import Icon from './Icon';
+import ThemedText from './ThemedText';
 import { useThemeColors } from '../app/contexts/ThemeColors';
 import { showError } from '../lib/toast';
-import ThemedText from './ThemedText';
-import Icon from './Icon';
-import { Button } from './Button';
 
 interface BarcodeScannerProps {
   isVisible: boolean;
@@ -13,7 +14,11 @@ interface BarcodeScannerProps {
   onBarcodeScanned: (barcode: string) => void;
 }
 
-export default function BarcodeScanner({ isVisible, onClose, onBarcodeScanned }: BarcodeScannerProps) {
+export default function BarcodeScanner({
+  isVisible,
+  onClose,
+  onBarcodeScanned,
+}: BarcodeScannerProps) {
   const colors = useThemeColors();
   const [hasPermission, setHasPermission] = useState<boolean | null>(null);
   const [scanned, setScanned] = useState(false);
@@ -28,7 +33,7 @@ export default function BarcodeScanner({ isVisible, onClose, onBarcodeScanned }:
     const { status } = await BarCodeScanner.requestPermissionsAsync();
     const granted = status === 'granted';
     setHasPermission(granted);
-    
+
     if (!granted && status === 'denied') {
       showError('Camera permission is required to scan barcodes. Please enable it in settings.');
     }
@@ -36,7 +41,7 @@ export default function BarcodeScanner({ isVisible, onClose, onBarcodeScanned }:
 
   const handleBarCodeScanned = ({ type, data }: { type: string; data: string }) => {
     if (scanned) return;
-    
+
     setScanned(true);
     onBarcodeScanned(data);
     onClose();
@@ -67,21 +72,15 @@ export default function BarcodeScanner({ isVisible, onClose, onBarcodeScanned }:
       <View className="flex-1 bg-black items-center justify-center p-6">
         <View className="bg-white rounded-xl p-6 max-w-sm w-full items-center">
           <Icon name="Camera" size={48} color={colors.text} className="mb-4" />
-          <ThemedText className="text-xl font-bold mb-3 text-center">Camera Access Needed</ThemedText>
+          <ThemedText className="text-xl font-bold mb-3 text-center">
+            Camera Access Needed
+          </ThemedText>
           <ThemedText className="text-center text-sm opacity-70 mb-6">
             To scan barcodes, please allow camera access in your device settings.
           </ThemedText>
           <View className="w-full gap-3">
-            <Button
-              title="Open Settings"
-              variant="primary"
-              onPress={openAppSettings}
-            />
-            <Button
-              title="Cancel"
-              variant="ghost"
-              onPress={onClose}
-            />
+            <Button title="Open Settings" variant="primary" onPress={openAppSettings} />
+            <Button title="Cancel" variant="ghost" onPress={onClose} />
           </View>
         </View>
       </View>
@@ -91,7 +90,7 @@ export default function BarcodeScanner({ isVisible, onClose, onBarcodeScanned }:
   return (
     <View className="flex-1 bg-black">
       {/* Header */}
-      <View 
+      <View
         className="flex-row items-center justify-between p-4 pt-12"
         style={{ backgroundColor: 'rgba(0,0,0,0.7)' }}
       >
@@ -109,41 +108,27 @@ export default function BarcodeScanner({ isVisible, onClose, onBarcodeScanned }:
           onBarCodeScanned={scanned ? undefined : handleBarCodeScanned}
           style={{ flex: 1 }}
         />
-        
+
         {/* Scanner Overlay */}
         <View className="absolute inset-0 items-center justify-center">
-          <View 
+          <View
             className="w-64 h-64 border-2 border-white rounded-lg"
             style={{ borderStyle: 'dashed' }}
           />
-          <ThemedText 
-            style={{ color: 'white' }} 
-            className="mt-4 text-center px-6"
-          >
+          <ThemedText style={{ color: 'white' }} className="mt-4 text-center px-6">
             Position the barcode within the frame
           </ThemedText>
         </View>
       </View>
 
       {/* Bottom Actions */}
-      <View 
-        className="p-6"
-        style={{ backgroundColor: 'rgba(0,0,0,0.7)' }}
-      >
+      <View className="p-6" style={{ backgroundColor: 'rgba(0,0,0,0.7)' }}>
         {scanned && (
           <View className="mb-4">
-            <Button
-              title="Scan Again"
-              variant="outline"
-              onPress={resetScanner}
-            />
+            <Button title="Scan Again" variant="outline" onPress={resetScanner} />
           </View>
         )}
-        <Button
-          title="Cancel"
-          variant="ghost"
-          onPress={onClose}
-        />
+        <Button title="Cancel" variant="ghost" onPress={onClose} />
       </View>
     </View>
   );

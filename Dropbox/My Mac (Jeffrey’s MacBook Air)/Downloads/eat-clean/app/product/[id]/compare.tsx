@@ -1,208 +1,272 @@
-// app/product/[id]/compare.tsx
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import React, { useEffect, useState } from 'react';
-import { Image, ScrollView, View, TouchableOpacity } from 'react-native';
+import React, { useEffect, useMemo, useState } from 'react';
+import { ScrollView, View, Text, Image, TouchableOpacity } from 'react-native';
 
-import { useThemeColors } from '../../contexts/ThemeColors';
-import Header from '../../../components/Header';
-import ThemedText from '../../../components/ThemedText';
+import useThemeColors from '../../../app/contexts/ThemeColors';
+import Card from '../../../components/Card';
+import ThemeFlatList from '../../../components/ThemeFlatList';
 import Section from '../../../components/layout/Section';
 import ScoreChip from '../../../components/score/ScoreChip';
-import {
-  getProductById,
-  getScore,
-  type Product,
-  type ScoreSummary,
-} from '../../../lib/api';
+import { getProductById, getScore, type Product, type ScoreSummary } from '../../../lib/api'; // <- uses your data-source adapter (mocks/live)
 
-type ProductWithScore = {
+type CompareRow = {
+  id: string;
   product: Product;
   score: ScoreSummary;
 };
 
-export default function ProductCompareScreen() {
-  const { id, ids } = useLocalSearchParams<{ id: string; ids?: string }>();
+export default function CompareScreen() {
   const router = useRouter();
+  const { id, ids } = useLocalSearchParams<{ id?: string; ids?: string }>();
   const colors = useThemeColors();
 
-  const [products, setProducts] = useState<ProductWithScore[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const loadProducts = async () => {
-      try {
-        // Parse comparison IDs - either from query param or default set
-        const compareIds = ids 
-          ? ids.split(',').slice(0, 3) // Max 3 products
-          : [id || '123', 'yog-plain', 'yog-greek'];
-
-        // Load products and scores in parallel
-        const productPromises = compareIds.map(async (productId) => {
-          const [{ product }, score] = await Promise.all([
-            getProductById(productId),
-            getScore(productId)
-          ]);
-          return { product, score };
-        });
-
-        const loadedProducts = await Promise.all(productPromises);
-        setProducts(loadedProducts);
-      } catch (error) {
-        console.error('Failed to load comparison products:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    loadProducts();
+  // 1) Resolve list of product IDs to compare
+  const compareIds = useMemo(() => {
+    // allow /product/[id]/compare?ids=a,b,c OR default to (route id + 2 defaults)
+    const fromQuery = (ids || '')
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (fromQuery.length >= 2 && fromQuery.length <= 3) return fromQuery.slice(0, 3);
+    // fallback defaults
+    const base = String(id || '123');
+    const defaults = ['yog-plain', 'yog-greek'].filter((x) => x !== base);
+    return [base, ...defaults].slice(0, 3);
   }, [id, ids]);
 
-  const handleUseBestAlternative = () => {
-    // Find product with highest score
-    const bestProduct = products.reduce((best, current) => 
-      current.score.final > best.score.final ? current : best
-    );
-    
-    if (bestProduct) {
-      router.push(`/product/${bestProduct.product.id}`);
-    }
-  };
+  // 2) Load products + scores (mock adapter resolves instantly)
+  const [rows, setRows] = useState<CompareRow[]>([]);
+  useEffect(() => {
+    let mounted = true;
+    (async () => {
+      const entries: CompareRow[] = [];
+      for (const pid of compareIds) {
+        const product = (await getProductById(pid)).product;
+        const score = await getScore(pid);
+        entries.push({ id: pid, product, score });
+      }
+      if (!mounted) return;
+      // sort DESC by score to highlight "best"
+      entries.sort((a, b) => b.score.final - a.score.final);
+      setRows(entries);
+    })();
+    return () => {
+      mounted = false;
+    };
+  }, [compareIds]);
 
-  if (loading) {
-    return (
-      <View className="flex-1 bg-background">
-        <Header title="Compare Products" />
-        <View className="flex-1 items-center justify-center">
-          <ThemedText>Loading comparison...</ThemedText>
-        </View>
-      </View>
-    );
-  }
-
-  const bestScore = Math.max(...products.map(p => p.score.final));
+  const best = rows[0];
 
   return (
-    <View className="flex-1 bg-background">
-      <Header title="Compare Products" />
-      
-      <ScrollView className="flex-1" contentContainerStyle={{ padding: 24 }}>
-        <Section title="Product Comparison" titleSize="lg" padding="none">
-          
-          {/* Product Cards Grid */}
-          <View className="flex-row gap-3 mb-6">
-            {products.map(({ product, score }) => (
-              <View 
-                key={product.id} 
-                className="flex-1 rounded-xl border border-border bg-secondary p-4"
-              >
-                {/* Product Image */}
-                <View className="mb-3 items-center">
-                  <Image
-                    source={{ uri: product.image }}
-                    className="h-20 w-20 rounded-lg"
-                    resizeMode="cover"
-                  />
-                </View>
+    <ScrollView className="flex-1 bg-background">
+      <View className="px-global pt-global">
+        <Text className="text-2xl font-bold">Compare Products</Text>
+        <Text className="opacity-70 mt-1">
+          Pick the best option based on score and key nutrients.
+        </Text>
+      </View>
 
-                {/* Product Info */}
-                <View className="mb-3">
-                  <ThemedText className="text-center text-sm font-semibold" numberOfLines={2}>
-                    {product.name}
-                  </ThemedText>
-                  <ThemedText className="text-center text-xs opacity-70 mt-1">
-                    {product.brand}
-                  </ThemedText>
-                </View>
-
-                {/* Score Chip */}
-                <View className="mb-4 items-center">
-                  <ScoreChip score={score.final} size="sm" />
-                </View>
-
-                {/* Nutrition Table */}
-                <View className="space-y-2">
-                  <View className="flex-row justify-between border-b border-border pb-1">
-                    <ThemedText className="text-xs">Calories</ThemedText>
-                    <ThemedText className="text-xs font-medium">
-                      {product.nutrition.perServing.energyKcal}
-                    </ThemedText>
-                  </View>
-                  
-                  <View className="flex-row justify-between border-b border-border pb-1">
-                    <ThemedText className="text-xs">Sugar</ThemedText>
-                    <ThemedText className="text-xs font-medium">
-                      {product.nutrition.perServing.sugar_g}g
-                    </ThemedText>
-                  </View>
-
-                  <View className="flex-row justify-between border-b border-border pb-1">
-                    <ThemedText className="text-xs">Sodium</ThemedText>
-                    <ThemedText className="text-xs font-medium">
-                      {product.nutrition.perServing.sodium_mg}mg
-                    </ThemedText>
-                  </View>
-
-                  <View className="flex-row justify-between border-b border-border pb-1">
-                    <ThemedText className="text-xs">Protein</ThemedText>
-                    <ThemedText className="text-xs font-medium">
-                      {product.nutrition.perServing.protein_g}g
-                    </ThemedText>
-                  </View>
-
-                  <View className="flex-row justify-between pt-1">
-                    <ThemedText className="text-xs">Additive flags</ThemedText>
-                    <ThemedText className="text-xs font-medium">
-                      {product.additives.length}
-                    </ThemedText>
-                  </View>
+      {/* Top strip: small thumbnails + scores */}
+      <Section title="Side-by-side" className="px-global mt-4">
+        <View className="flex-row gap-3">
+          {rows.map((row) => (
+            <CardContainer key={row.id} className="flex-1">
+              <View className="items-center">
+                <Image
+                  source={{ uri: row.product.image }}
+                  style={{ width: 72, height: 72, borderRadius: 8 }}
+                  accessibilityLabel={`${row.product.name} product image`}
+                />
+                <Text className="mt-2 text-center font-semibold" numberOfLines={2}>
+                  {row.product.name}
+                </Text>
+                <Text className="text-sm opacity-70" numberOfLines={1}>
+                  {row.product.brand}
+                </Text>
+                <View className="mt-2">
+                  <ScoreChip score={row.score.final} label={row.score.label} size="sm" />
                 </View>
               </View>
-            ))}
-          </View>
+            </CardContainer>
+          ))}
+        </View>
+      </Section>
 
-          {/* Summary Stats */}
-          <View className="rounded-xl bg-secondary p-4 mb-6">
-            <ThemedText className="text-sm font-semibold mb-3">Quick Stats</ThemedText>
-            
-            <View className="flex-row justify-between mb-2">
-              <ThemedText className="text-xs">Best Score</ThemedText>
-              <ThemedText className="text-xs font-medium text-green-600">
-                {bestScore}/100
-              </ThemedText>
-            </View>
+      {/* Key nutrient table */}
+      <Section title="Per-serving comparison" className="px-global mt-4">
+        <CardContainer>
+          <HeaderRow labels={rows.map((r) => short(r.product.name))} />
+          <DataRow
+            label="Calories (kcal)"
+            values={rows.map((r) => r.product.nutrition.perServing.energyKcal.toString())}
+          />
+          <DataRow
+            label="Added sugar (g)"
+            values={rows.map((r) => r.product.nutrition.perServing.sugar_g.toString())}
+          />
+          <DataRow
+            label="Sodium (mg)"
+            values={rows.map((r) => r.product.nutrition.perServing.sodium_mg.toString())}
+          />
+          <DataRow
+            label="Protein (g)"
+            values={rows.map((r) => r.product.nutrition.perServing.protein_g.toString())}
+          />
+          <DataRow
+            label="Saturated fat (g)"
+            values={rows.map((r) => r.product.nutrition.perServing.sat_fat_g.toString())}
+          />
+          <DataRow
+            label="Fiber (g)"
+            values={rows.map((r) => r.product.nutrition.perServing.fiber_g.toString())}
+          />
+        </CardContainer>
+      </Section>
 
-            <View className="flex-row justify-between mb-2">
-              <ThemedText className="text-xs">Products Compared</ThemedText>
-              <ThemedText className="text-xs font-medium">
-                {products.length}
-              </ThemedText>
-            </View>
+      {/* Additives flags */}
+      <Section title="Additives flags" className="px-global mt-4">
+        <CardContainer>
+          <HeaderRow labels={rows.map((r) => short(r.product.name))} />
+          <DataRow
+            label="Flagged additives (count)"
+            values={rows.map((r) => r.score.breakdown.additives_processing.items.length.toString())}
+          />
+          <DataRow
+            label="NOVA penalty (pts)"
+            values={rows.map((r) => r.score.breakdown.additives_processing.nova.toString())}
+          />
+        </CardContainer>
+      </Section>
 
-            <View className="flex-row justify-between">
-              <ThemedText className="text-xs">Categories</ThemedText>
-              <ThemedText className="text-xs font-medium">
-                {[...new Set(products.map(p => p.product.category))].join(', ')}
-              </ThemedText>
-            </View>
-          </View>
+      {/* Swipable list for details (optional nicety) */}
+      <Section title="Details" className="px-global mt-4">
+        <ThemeFlatList
+          data={rows}
+          keyExtractor={(r) => r.id}
+          horizontal
+          renderItem={({ item }) => (
+            <CardContainer className="mr-3" style={{ width: 260 }}>
+              <Text className="text-base font-semibold">{item.product.name}</Text>
+              <Text className="text-sm opacity-70">
+                {item.product.brand} • {item.product.category}
+              </Text>
+              <View className="mt-2">
+                <Text className="text-sm">Micronutrients:</Text>
+                {renderMicros(item.product)}
+              </View>
+            </CardContainer>
+          )}
+        />
+      </Section>
 
-        </Section>
-      </ScrollView>
-
-      {/* Footer CTA */}
-      <View className="p-6 border-t border-border bg-secondary">
-        <TouchableOpacity
-          onPress={handleUseBestAlternative}
-          className="rounded-lg bg-primary py-3 px-6 flex-row items-center justify-center"
-        >
-          <ThemedText 
-            className="font-semibold text-center"
-            style={{ color: colors.invert }}
+      {/* CTA: use best alternative */}
+      {best && (
+        <View className="px-global py-6">
+          <TouchableOpacity
+            className="rounded-xl bg-primary px-4 py-3"
+            onPress={() => router.replace(`/product/${best.id}`)}
+            accessibilityRole="button"
+            accessibilityLabel={`Use best alternative: ${best.product.name}`}
+            accessibilityHint="Navigate to the highest-scoring product details"
+            style={{ minHeight: 44, minWidth: 44 }}
           >
-            Use Best Alternative
-          </ThemedText>
-        </TouchableOpacity>
-      </View>
+            <Text className="text-center text-base font-semibold text-white">
+              Use best alternative ({best.product.name})
+            </Text>
+          </TouchableOpacity>
+        </View>
+      )}
+    </ScrollView>
+  );
+}
+
+// ---------- small presentational helpers ----------
+
+function short(name: string, max = 12) {
+  return name.length > max ? name.slice(0, max - 1) + '…' : name;
+}
+
+function HeaderRow({ labels }: { labels: string[] }) {
+  return (
+    <View className="flex-row items-center py-2 border-b border-border">
+      <Cell label="" isHeader />
+      {labels.map((l, i) => (
+        <Cell key={i} label={l} isHeader />
+      ))}
+    </View>
+  );
+}
+
+function DataRow({ label, values }: { label: string; values: string[] }) {
+  return (
+    <View className="flex-row items-center py-3 border-b border-border">
+      <Cell label={label} />
+      {values.map((v, i) => (
+        <Cell key={i} label={v} align="center" />
+      ))}
+    </View>
+  );
+}
+
+function Cell({
+  label,
+  isHeader = false,
+  align = 'left',
+}: {
+  label: string;
+  isHeader?: boolean;
+  align?: 'left' | 'center' | 'right';
+}) {
+  return (
+    <View
+      className={`flex-1 ${align === 'center' ? 'items-center' : align === 'right' ? 'items-end' : ''}`}
+    >
+      <Text
+        className={`${isHeader ? 'font-semibold' : ''} ${isHeader ? 'text-sm' : 'text-base'}`}
+        numberOfLines={2}
+        accessibilityRole={isHeader ? 'header' : 'text'}
+        accessibilityLabel={isHeader ? `${label} column header` : label}
+      >
+        {label}
+      </Text>
+    </View>
+  );
+}
+
+function renderMicros(p: Product) {
+  const m = p.nutrition.micros || {};
+  const entries = [
+    ['Calcium', (m as any).calcium_dv],
+    ['Vitamin D', (m as any).vitD_dv],
+    ['Iron', (m as any).iron_dv],
+    ['Zinc', (m as any).zinc_dv],
+  ].filter(([, v]) => typeof v === 'number');
+  if (!entries.length) return <Text className="text-sm opacity-60">No micronutrient data.</Text>;
+  return (
+    <View className="mt-1">
+      {entries.map(([k, v]) => (
+        <View key={String(k)} className="flex-row items-center justify-between py-1">
+          <Text className="text-sm">{k}</Text>
+          <Text className="text-sm font-medium">{v}% DV</Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+// Simple card container for the compare screen
+function CardContainer({
+  children,
+  className = '',
+  style = {},
+}: {
+  children: React.ReactNode;
+  className?: string;
+  style?: any;
+}) {
+  return (
+    <View className={`bg-secondary rounded-lg p-4 ${className}`} style={style}>
+      {children}
     </View>
   );
 }

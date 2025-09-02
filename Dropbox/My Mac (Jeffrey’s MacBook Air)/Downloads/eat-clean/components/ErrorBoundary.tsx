@@ -1,9 +1,9 @@
 import React, { Component, ReactNode } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 
+import { Button } from './Button';
 import Icon from './Icon';
 import ThemedText from './ThemedText';
-import { Button } from './Button';
 
 interface Props {
   children?: ReactNode;
@@ -27,7 +27,7 @@ class ErrorBoundary extends Component<Props, State> {
   public componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
     // Log the error to console in development
     console.error('ErrorBoundary caught an error:', error, errorInfo);
-    
+
     // In production, you might want to send this to an error reporting service
     // Example: Sentry.captureException(error, { extra: errorInfo });
   }
@@ -47,20 +47,16 @@ class ErrorBoundary extends Component<Props, State> {
       return (
         <View className="flex-1 bg-background p-6 justify-center items-center">
           <View className="items-center max-w-sm">
-            <Icon 
-              name="AlertTriangle" 
-              size={64} 
-              className="text-red-500 mb-6"
-            />
-            
+            <Icon name="AlertTriangle" size={64} className="text-red-500 mb-6" />
+
             <ThemedText className="text-xl font-bold text-center mb-2">
               Something went wrong
             </ThemedText>
-            
+
             <ThemedText className="text-base text-center text-gray-600 dark:text-gray-400 mb-6">
               We encountered an unexpected error. Don't worry, your data is safe.
             </ThemedText>
-            
+
             {__DEV__ && this.state.error && (
               <View className="bg-gray-100 dark:bg-gray-800 p-4 rounded-lg mb-6 w-full">
                 <ThemedText className="text-xs font-mono text-red-600 dark:text-red-400">
@@ -68,7 +64,7 @@ class ErrorBoundary extends Component<Props, State> {
                 </ThemedText>
               </View>
             )}
-            
+
             <View className="gap-3 w-full">
               <Button
                 title="Try Again"
@@ -76,7 +72,7 @@ class ErrorBoundary extends Component<Props, State> {
                 variant="primary"
                 iconStart="RefreshCw"
               />
-              
+
               <Button
                 title="Reload App"
                 onPress={this.handleReload}

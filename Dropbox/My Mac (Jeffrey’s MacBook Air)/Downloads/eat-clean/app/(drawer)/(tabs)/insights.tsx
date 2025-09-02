@@ -5,12 +5,14 @@ import ThemedText from 'components/ThemedText';
 import React, { useState, useEffect } from 'react';
 import { View } from 'react-native';
 
+import type { WeeklyInsights } from '../../types/domain';
+
 import Avatar from '@/components/Avatar';
 import BarChartCard from '@/components/BarChartCard';
 import { SmallChartCard } from '@/components/SmallChartCard';
 import { SmallCircleCard } from '@/components/SmallCircleCard';
 import Section from '@/components/layout/Section';
-import { getWeeklyInsights, WeeklyInsights } from '@/lib/api';
+import { getWeeklyInsights } from '@/lib/api';
 
 export default function InsightsScreen() {
   const [insights, setInsights] = useState<WeeklyInsights | null>(null);
@@ -122,9 +124,12 @@ export default function InsightsScreen() {
           <SmallChartCard
             title="Avg Sugar Per Serving"
             subtitle="Past 7 days"
-            data={insights.avgSugarPerServing.weeklyData}
-            lineColor={getTrendColor(insights.avgSugarPerServing.trend, true)}
-            value={insights.avgSugarPerServing.currentWeekAvg.toString()}
+            data={insights.avgSugarPerServing_g}
+            lineColor="#ef4444"
+            value={
+              insights.avgSugarPerServing_g[insights.avgSugarPerServing_g.length - 1]?.toString() ||
+              '0'
+            }
             unit="g"
             height={100}
           />
@@ -133,11 +138,9 @@ export default function InsightsScreen() {
           <View className="mt-4">
             <SmallCircleCard
               title="Ultra-Processed Foods"
-              subtitle={`${insights.ultraProcessedPercentage.ultraProcessedCount} of ${insights.ultraProcessedPercentage.totalProducts} products scanned`}
-              percentage={insights.ultraProcessedPercentage.percentage}
-              circleColor={
-                insights.ultraProcessedPercentage.percentage > 30 ? '#ef4444' : '#10b981'
-              }
+              subtitle="Percentage of products scanned"
+              percentage={insights.percentUltraProcessed}
+              circleColor={insights.percentUltraProcessed > 30 ? '#ef4444' : '#10b981'}
               size={90}
             />
           </View>
@@ -147,12 +150,13 @@ export default function InsightsScreen() {
             <View className="bg-secondary rounded-lg p-4">
               <ThemedText className="font-bold text-xl mb-1">Categories Scanned</ThemedText>
               <ThemedText className="text-sm opacity-50 mb-4">
-                {insights.categoriesScanned.totalScans} total scans this week
+                {insights.categoriesScanned.reduce((sum, item) => sum + item.value, 0)} total scans
+                this week
               </ThemedText>
 
               <BarChartCard
-                data={insights.categoriesScanned.scanCounts}
-                labels={insights.categoriesScanned.categories}
+                data={insights.categoriesScanned.map((item) => item.value)}
+                labels={insights.categoriesScanned.map((item) => item.label)}
                 showXAxis
                 showYAxis
                 barColor="#10b981"
@@ -163,7 +167,11 @@ export default function InsightsScreen() {
                 <View>
                   <ThemedText className="text-sm opacity-60">Most Scanned</ThemedText>
                   <ThemedText className="font-semibold">
-                    {insights.categoriesScanned.mostScannedCategory}
+                    {
+                      insights.categoriesScanned.reduce((prev, current) =>
+                        prev.value > current.value ? prev : current,
+                      ).label
+                    }
                   </ThemedText>
                 </View>
                 <Icon name="ChevronRight" size={20} className="opacity-30" />
@@ -173,66 +181,18 @@ export default function InsightsScreen() {
 
           {/* Coach Note */}
           <View className="mt-6 mb-8">
-            <View
-              className={`p-4 rounded-xl ${
-                insights.coachNote.type === 'positive'
-                  ? 'bg-green-50 dark:bg-green-900/20'
-                  : insights.coachNote.type === 'improvement'
-                    ? 'bg-amber-50 dark:bg-amber-900/20'
-                    : 'bg-blue-50 dark:bg-blue-900/20'
-              }`}
-            >
+            <View className="p-4 rounded-xl bg-blue-50 dark:bg-blue-900/20">
               <View className="flex-row items-center mb-3">
-                <View
-                  className={`w-8 h-8 rounded-full items-center justify-center mr-3 ${
-                    insights.coachNote.type === 'positive'
-                      ? 'bg-green-100 dark:bg-green-800'
-                      : insights.coachNote.type === 'improvement'
-                        ? 'bg-amber-100 dark:bg-amber-800'
-                        : 'bg-blue-100 dark:bg-blue-800'
-                  }`}
-                >
-                  <Icon
-                    name={
-                      insights.coachNote.type === 'positive'
-                        ? 'CheckCircle'
-                        : insights.coachNote.type === 'improvement'
-                          ? 'AlertCircle'
-                          : 'Info'
-                    }
-                    size={16}
-                    className={`${
-                      insights.coachNote.type === 'positive'
-                        ? 'text-green-600 dark:text-green-300'
-                        : insights.coachNote.type === 'improvement'
-                          ? 'text-amber-600 dark:text-amber-300'
-                          : 'text-blue-600 dark:text-blue-300'
-                    }`}
-                  />
+                <View className="w-8 h-8 rounded-full items-center justify-center mr-3 bg-blue-100 dark:bg-blue-800">
+                  <Icon name="Info" size={16} className="text-blue-600 dark:text-blue-300" />
                 </View>
-                <ThemedText
-                  className={`font-semibold text-lg ${
-                    insights.coachNote.type === 'positive'
-                      ? 'text-green-800 dark:text-green-200'
-                      : insights.coachNote.type === 'improvement'
-                        ? 'text-amber-800 dark:text-amber-200'
-                        : 'text-blue-800 dark:text-blue-200'
-                  }`}
-                >
-                  {insights.coachNote.title}
+                <ThemedText className="font-semibold text-lg text-blue-800 dark:text-blue-200">
+                  Coach's Note
                 </ThemedText>
               </View>
 
-              <ThemedText
-                className={`text-sm leading-relaxed ${
-                  insights.coachNote.type === 'positive'
-                    ? 'text-green-700 dark:text-green-300'
-                    : insights.coachNote.type === 'improvement'
-                      ? 'text-amber-700 dark:text-amber-300'
-                      : 'text-blue-700 dark:text-blue-300'
-                }`}
-              >
-                {insights.coachNote.message}
+              <ThemedText className="text-sm leading-relaxed text-blue-700 dark:text-blue-300">
+                {insights.coachNote}
               </ThemedText>
             </View>
           </View>

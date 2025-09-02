@@ -14,10 +14,10 @@ import MultiStep, { Step } from '@/components/MultiStep';
 import ThemedScroller from '@/components/ThemeScroller';
 import ThemedText from '@/components/ThemedText';
 import { DatePicker } from '@/components/forms/DatePicker';
+import Select from '@/components/forms/Select';
 import Selectable from '@/components/forms/Selectable';
 import { TimePicker } from '@/components/forms/TimePicker';
 import Section from '@/components/layout/Section';
-import Select from '@/components/forms/Select';
 
 export default function OnboardingStart() {
   return (

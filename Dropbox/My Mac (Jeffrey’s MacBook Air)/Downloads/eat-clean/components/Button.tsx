@@ -45,6 +45,8 @@ export const Button: React.FC<ButtonProps> = ({
   iconClassName = '',
   ...props
 }) => {
+  const colors = useThemeColors();
+
   const buttonStyles = {
     primary: 'bg-primary',
     secondary: 'bg-secondary',
@@ -92,7 +94,6 @@ export const Button: React.FC<ButtonProps> = ({
 
   // Default icon color based on variant
   const getIconColor = () => {
-    const colors = useThemeColors();
     if (iconColor) return iconColor;
 
     return variant === 'outline' || variant === 'secondary' || variant === 'ghost'

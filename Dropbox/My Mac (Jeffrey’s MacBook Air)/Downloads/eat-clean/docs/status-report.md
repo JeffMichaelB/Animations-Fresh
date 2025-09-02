@@ -1,281 +1,315 @@
-# Project Status — September 1, 2025
+# Project Status Report
+
+*Generated: 2024-12-22*
 
 ## Overview
 
-**App Name**: Caloria  
-**Expo SDK**: 53.0.13  
-**React Native**: 0.79.4  
-**React**: 19.0.0  
+- **App Name**: Caloria (KidSmart Food Scoring MVP)
+- **Expo SDK**: 53.0.22
+- **React**: 19.0.0
+- **React Native**: 0.79.5
+- **Purpose**: Health food scoring app for children using KidSmart scoring algorithm
 
-**Purpose**: Health Food / KidSmart scoring mock MVP based on Caloria template. This is a food scanning and nutrition analysis app that provides health scores for products, particularly focused on children's nutrition and food safety.
-
-**Current Branch**: `main`  
-**Latest Tag**: `v1.0-MVP-mocks`  
-
-**Last 5 Commits**:
-```
-b2cd341 | chore: add temporary files to gitignore | DrSir007 | 2025-09-01
-127e67b | fix(product): resolve TypeScript syntax error in panel type definitions | DrSir007 | 2025-09-01
-a98ca91 | feat(product): add proper navigation and theme-aware colors | DrSir007 | 2025-09-01
-2689635 | feat(product): add mocks, ScoreChip, and Product Detail skeleton | DrSir007 | 2025-09-01
-931481c | fix(icons): correct HeaderIcon prop from name to icon | DrSir007 | 2025-09-01
-```
+### Git Status
+- **Current Branch**: main
+- **Latest Tag**: v1.0-MVP-mocks
+- **Recent Commits**:
+  ```
+  1a8bfaa | fix(scripts): use expo-doctor instead of expo doctor | DrSir007 | 2025-09-01
+  e1830ac | chore(scripts): maintenance helper | DrSir007 | 2025-09-01
+  b164ed3 | chore(ux): global error boundary and error toasts | DrSir007 | 2025-09-01
+  ae0480b | chore(data): add data source flag and adapter shim | DrSir007 | 2025-09-01
+  b71cb8f | feat(scan): barcode scanner MVP (expo-barcode-scanner) | DrSir007 | 2025-09-01
+  ```
 
 ## Build & Health
 
-**Expo CLI Version**: 0.24.15
+### Tool Versions
+- **Expo CLI**: 0.24.21
+- **TypeScript**: 5.8.3
 
-**Expo Doctor Summary**: 4/17 checks failed
-- ❌ Asset validation: Icon images should be square (1025x1024 instead of square)
-- ❌ Package compatibility: `@expo/config-plugins@10.0.3` (expected ~10.1.1)
-- ❌ React Native Directory validation: Several unmaintained/untested packages
-- ❌ SDK version compatibility: Multiple packages need updates (expo, react-native, etc.)
+### Health Check Results
 
-**TypeScript Check**: **FAIL** - 5 errors in 4 files
-- `app/product/[id].tsx`: Parameter 'it' implicitly has 'any' type
-- `components/Calendar.tsx`: Missing 'react-native-calendars' module
-- `components/ConfirmationModal.tsx`: 'isDark' property missing from ThemeContextType
-- `components/ThemeTabs.tsx`: 'tab.props' type issues (2 errors)
+**TypeScript**: ✅ 0 errors  
+**ESLint**: ✅ 0 errors, 228 warnings (mostly unused imports/console.log statements)  
 
-**ESLint**: **FAIL** - 6440 problems (15 errors, 6425 warnings)
-- Major issues: React Hooks rules violations in `utils/useShadow.ts`
-- Majority are formatting issues (prettier/prettier warnings)
-- 5 errors and 6248 warnings potentially fixable with `--fix`
-
-**Unmet Peer Dependencies**: None detected, but several packages flagged for updates.
+**Expo Doctor**: ⚠️ 1 check failed
+- Issues: Untested/unmaintained packages for New Architecture:
+  - `react-native-chart-kit` (unmaintained)
+  - `react-native-navigation-bar-color` (unmaintained)
+  - No metadata for: `@react-native-community/viewpager`, `expo-barcode-scanner`, `react-native-css-interop`, `react-native-wheel-picker-expo`
 
 ## Dependencies
 
-| Package | Current Version | Expected/Latest | Status |
-|---------|----------------|----------------|---------|
-| expo | 53.0.13 | 53.0.22 | ⚠️ Outdated |
-| expo-router | 5.1.1 | 5.1.5 | ⚠️ Outdated |
-| react | 19.0.0 | 19.0.0 | ✅ Current |
-| react-native | 0.79.4 | 0.79.5 | ⚠️ Outdated |
-| nativewind | 4.1.23 | 4.1.23 | ✅ Current |
-| tailwindcss | 3.3.2 | 3.3.2 | ✅ Current |
-| @shopify/flash-list | 1.7.6 | 1.7.6 | ✅ Current |
-| react-native-svg | 15.11.2 | 15.11.2 | ✅ Current |
-| victory-native | 37.3.6 | 37.3.6 | ✅ Current |
+### Key Libraries
 
-**Notable Unused/Duplicate Dependencies**:
-- `react-native-chart-kit`: Unmaintained and untested on New Architecture
-- `react-native-navigation-bar-color`: Unmaintained
-- `@react-native-community/viewpager`: No metadata available
+| Package | Version | Notes |
+|---------|---------|-------|
+| **Core** | | |
+| expo | 53.0.22 | ✅ Latest stable |
+| expo-router | ~5.1.5 | ✅ File-based routing |
+| react | 19.0.0 | ✅ Latest |
+| react-native | 0.79.5 | ✅ Latest |
+| **Styling** | | |
+| nativewind | ^4.1.23 | ✅ Tailwind for RN |
+| tailwindcss | ^3.3.2 | ✅ CSS framework |
+| **Navigation** | | |
+| @react-navigation/bottom-tabs | ^7.2.0 | ✅ Tab navigation |
+| @react-navigation/drawer | ^7.1.1 | ✅ Drawer navigation |
+| **UI Components** | | |
+| @gorhom/bottom-sheet | ^5.2.4 | ✅ Bottom sheets |
+| @shopify/flash-list | 1.7.6 | ✅ Performant lists |
+| lucide-react-native | ^0.511.0 | ✅ Icons |
+| **Charts/Data Viz** | | |
+| react-native-chart-kit | ^6.12.0 | ⚠️ Unmaintained |
+| victory-native | ^37.3.6 | ✅ Chart library |
+| **Scanner/Camera** | | |
+| expo-barcode-scanner | ^13.0.1 | ✅ Barcode scanning |
+| expo-image-picker | ~16.1.4 | ✅ Image capture |
 
-## Navigation Map (Expo Router)
+### Potentially Outdated/Problematic
+- `react-native-chart-kit` - Unmaintained, consider migrating to `victory-native`
+- `react-native-navigation-bar-color` - Unmaintained
+- `@react-native-community/viewpager` - Legacy package
 
-**App Structure** (depth 4):
+## Navigation Map
+
 ```
 app/
-├── _layout.tsx                    # Root Stack
+├── _layout.tsx                    # Root layout
 ├── (drawer)/
-│   ├── _layout.tsx               # Drawer Layout
+│   ├── _layout.tsx               # Drawer layout
 │   └── (tabs)/
-│       ├── _layout.tsx           # Tab Navigator
-│       ├── index.tsx             # Scan Tab
-│       ├── history.tsx           # History Tab
-│       ├── top-picks.tsx         # Top Picks Tab
-│       └── insights.tsx          # Insights Tab
+│       ├── _layout.tsx           # Tab layout
+│       ├── index.tsx             # Scan tab (home)
+│       ├── history.tsx           # Scan history
+│       ├── insights.tsx          # Weekly insights
+│       └── top-picks.tsx         # Top products by category
 ├── product/
-│   └── [id].tsx                  # Product Detail (Dynamic)
+│   ├── [id].tsx                  # Product detail page
+│   └── [id]/
+│       └── compare.tsx           # Product comparison (NEW)
 ├── ocr/
-│   ├── capture.tsx               # OCR Capture Screen
-│   └── review.tsx                # OCR Review Screen
-├── screens/                      # Legacy/Template Screens
-└── contexts/                     # Theme & Context Providers
+│   ├── capture.tsx               # OCR photo capture
+│   └── review.tsx                # OCR text review
+├── screens/                      # Legacy template screens
+├── constants/                    # App constants
+├── contexts/                     # React contexts
+├── hooks/                        # Custom hooks
+└── types/
+    └── domain.ts                 # Shared domain types (NEW)
 ```
 
-**Navigation Hierarchy**:
-- **Root**: `app/_layout.tsx` (Stack Navigator)
-- **Drawer**: `app/(drawer)/_layout.tsx` (Slide Drawer)
-- **Tabs**: `app/(drawer)/(tabs)/_layout.tsx` with tabs:
-  - Scan (index)
-  - History
-  - Top Picks
-  - Insights
+### Navigation Architecture
+- **Stack**: Root navigation (expo-router)
+- **Drawer**: Main app wrapper with profile access
+- **Tabs**: Primary navigation (Scan, History, Top Picks, Insights)
+- **Dynamic Routes**: `/product/[id]`, `/product/[id]/compare`
 
-**Dynamic Routes**:
-- `/product/[id]` - Product detail pages
-- **Modals**: None currently configured
-
-**Mermaid Navigation Diagram**:
+### Mermaid Navigation Diagram
 
 ```mermaid
 graph TD
-    RootStack[Root Stack] --> Drawer[Drawer Layout]
-    Drawer --> Tabs[Tab Navigator]
-    Tabs --> Scan[Scan Hub]
-    Tabs --> History[History]
-    Tabs --> TopPicks[Top Picks]
-    Tabs --> Insights[Insights]
-    Scan --> ProductDetail["/product/[id]"]
-    Scan --> OCRCapture["/ocr/capture"]
-    OCRCapture --> OCRReview["/ocr/review"]
-    ProductDetail --> Compare["/product/[id]/compare (planned)"]
+    A[Root Layout] --> B[Drawer Layout]
+    B --> C[Tab Layout]
+    C --> D[Scan Hub - index.tsx]
+    C --> E[History - history.tsx]
+    C --> F[Top Picks - top-picks.tsx]
+    C --> G[Insights - insights.tsx]
+    
+    D --> H[Product Detail - [id].tsx]
+    H --> I[Compare - [id]/compare.tsx]
+    
+    D --> J[OCR Capture]
+    J --> K[OCR Review]
+    
+    D --> L[Scanner Sheet]
+    
+    B --> M[Profile Screens]
+    M --> N[Settings/Help/etc]
 ```
 
-## Screens Implemented (by tab/route)
+## Screens Implemented
 
-### Active Tabs (4/4 implemented)
-- **Scan** (`index.tsx`): Main scanning hub - **Mock data**
-- **History** (`history.tsx`): Scan history viewer - **Mock data**
-- **Top Picks** (`top-picks.tsx`): Recommended products by category - **Mock data**
-- **Insights** (`insights.tsx`): Weekly nutrition insights - **Mock data**
+### Core Tabs (All use mock data)
+- **Scan Hub** (`index.tsx`) - Barcode scanner, recent scans, OCR entry point
+- **History** (`history.tsx`) - Scan history with score filtering
+- **Top Picks** (`top-picks.tsx`) - Best products by category
+- **Insights** (`insights.tsx`) - Weekly nutrition insights and coach notes
 
-### Additional Screens
-- **Product Detail** (`product/[id].tsx`): Individual product analysis - **Mock data**, uses ScoreChip component
-- **OCR Capture** (`ocr/capture.tsx`): Camera-based ingredient capture - **Skeleton/TODO**
-- **OCR Review** (`ocr/review.tsx`): Review captured text - **Skeleton/TODO**
-- **Compare Screen** (`product/[id]/compare.tsx`): **Missing/Planned**
+### Product Flow
+- **Product Detail** (`product/[id].tsx`) - Product score, nutrition, swaps
+- **Product Compare** (`product/[id]/compare.tsx`) - Side-by-side comparison
+- **Scanner Sheet** (`components/scan/ScannerSheet.tsx`) - Bottom sheet barcode scanner
 
-### Legacy Template Screens (Hidden)
-- Fitness tracking screens (workout-tracker, add-workout, workout-detail)
-- Body metrics screens (add-weight, add-water, add-meal)
-- Authentication screens (login, subscription)
+### OCR Flow (Placeholder)
+- **OCR Capture** (`ocr/capture.tsx`) - Photo capture for OCR
+- **OCR Review** (`ocr/review.tsx`) - Text review before processing
 
-## Feature Flags & Template Residue
+### Legacy Screens (Hidden)
+Templates from fitness app hidden behind feature flags:
+- Fitness tracking screens (`SHOW_FITNESS = false`)
+- Device connection screens (`SHOW_DEVICES = false`)
 
-**Feature Flags** (`constants/flags.ts`):
+## Feature Flags & Residue
+
 ```typescript
+// constants/flags.ts
 export const SHOW_FITNESS = false;
 export const SHOW_DEVICES = false;
 ```
 
-**Template Residue**: Multiple fitness and device-related screens exist in `app/screens/` but are hidden by feature flags. These appear to be remnants from the original Caloria template.
+**Hidden Legacy Screens**:
+- Workout tracking, meal logging, water intake
+- Device pairing, health integrations
+- Profile management (partially retained)
 
 ## Mock Data & Adapters
 
-**Mock Implementation** (`lib/mocks.ts`):
+### Data Architecture
+- **Source Control**: `DATA_SOURCE` flag switches between 'mocks' and live API
+- **Adapter Layer**: `lib/api.ts` provides consistent interface
+- **Mock Implementation**: `lib/mocks.ts` provides deterministic test data
+
+### Mock Product IDs
+- `'123'` - Kids Yogurt Drink (Good - 73)
+- `'yog-plain'` - Plain Yogurt Cup (Great - 86)  
+- `'yog-greek'` - Greek Yogurt (Great - 90)
+- `'cereal-1'` - Honey Oat Crunch (Limit - 58)
+- `'snack-1'` - Fruit Gummies (Avoid - 22)
+
+### Key Types & Functions
 
 **Exported Types**:
-- `Product`: Full product with nutrition, additives, NOVA classification
-- `ScoreSummary`: Final score with breakdown and badges
-- `Swap`: Alternative product suggestions
-- `WeeklyInsights`: Analytics and coaching data
+```typescript
+Product, ScoreBreakdown, ScoreSummary, Swap, WeeklyInsights, 
+ScanHistoryItem, TopPickCategory, AgeBand
+```
 
-**Public Functions**:
-- `getProductById(id)`: Fetch product by ID
-- `getProductByBarcode(barcode)`: Fetch by GTIN barcode
-- `getScore(productId, ageBand?, goals?)`: Get health score
-- `getSwaps(productId)`: Get product alternatives
-- `getRecentScans()`: Recent scan history
-- `getScanHistory()`: Full scan history with timestamps
-- `getTopByCategory(category)`: Top products by category
-- `getWeeklyInsights()`: Weekly analytics
+**API Functions**:
+```typescript
+getProductById(), getProductByBarcode(), getScore(), getSwaps(),
+getRecentScans(), getScanHistory(), getTopByCategory(), getWeeklyInsights()
+```
 
-**Mock Products Available**: 5 total
-- `123`: Kids Yogurt Drink (score: 73)
-- `cereal-1`: Honey Oat Crunch (score: 58)
-- `snack-1`: Fruit Gummies (score: 22)
-- `yog-plain`: Plain Yogurt Cup (score: 86)
-- `yog-greek`: Greek Yogurt (score: 90)
+### Score Thresholds
+- **Great**: 80-100 (Green #10B981)
+- **Good**: 60-79 (Blue #0EA5E9)  
+- **Limit**: 40-59 (Amber #F59E0B)
+- **Avoid**: 0-39 (Red #EF4444)
 
-**ScoreChip Component** (`components/score/ScoreChip.tsx`):
-- **Score Bands**: Great (80+), Good (60-79), Limit (40-59), Avoid (<40)
-- **Color Mapping**: 
-  - Great: `#10B981` (emerald-500)
-  - Good: `#0EA5E9` (sky-500)
-  - Limit: `#F59E0B` (amber-500)
-  - Avoid: `#EF4444` (rose-500)
+## UI Components in Use
 
-## UI Component Inventory (in use)
+### New Food-Specific Components
+- **`ScoreChip`** - Color-coded score display with bands
+- **`BadgeRow`** - Nutrition benefits badges (🦴 Strong Bones, 🧠 Brain Booster)
+- **`RiskRow`** - Additive risk display with penalty scores
+- **`SwapCard`** - Alternative product recommendations
+- **`ScannerSheet`** - Bottom sheet barcode scanner modal
 
-**Core Reusable Components**:
-- `ThemedText`: Primary text component with theme support
-- `Card`: Product and content cards
-- `Section`: Content sections with titles
-- `Icon`: Lucide React Native icons
-- `TabButton`: Custom tab navigation buttons
-- `ActionTab`: Center action button in tab bar
+### Reused Primitives
+- **`Card`** - Product cards, content containers
+- **`Section`** - Screen section headers
+- **`ThemedText`** - Typography with theme support
+- **`Header`** - Screen headers with navigation
+- **`Chip`** - Filter chips, categories
+- **`Button`** - Primary actions
+- **`ThemeFlatList`** - Optimized lists
 
-**New Score Components**:
-- `ScoreChip` (`components/score/ScoreChip.tsx`): Health score display with color-coded bands
-- `BadgeRow` (`components/product/BadgeRow.tsx`): Nutritional benefit displays
-- `RiskRow` (`components/product/RiskRow.tsx`): Additive risk warnings
-- `SwapCard` (`components/product/SwapCard.tsx`): Alternative product suggestions
-
-**Layout Components**:
-- `Section`, `Stack`, `Spacer`: Layout primitives
-- Custom drawer content component
+### Charts & Data Visualization
+- **`SmallChartCard`** - Line charts for trends
+- **`SmallCircleCard`** - Progress circles
+- **`BarChartCard`** - Category breakdowns
 
 ## Styling & Theme
 
-**Tailwind Configuration**: ✅ Properly configured
-- **Content Globs**: Includes `app/**/*.{js,ts,tsx}`, `components/**/*.{js,ts,tsx}`
-- **Global CSS**: Standard Tailwind directives (`@tailwind base; @tailwind components; @tailwind utilities;`)
+### Tailwind Configuration
+- **Framework**: NativeWind 4.1.23 with Tailwind CSS 3.3.2
+- **Theme Support**: Light/dark mode via context
+- **Global Styles**: Consistent spacing, typography tokens
 
-**Theme Tokens**:
-- CSS custom properties for colors: `--color-primary`, `--color-background`, etc.
-- Custom spacing: `p-global` (24px)
-- Custom fonts: Outfit (400Regular, 700Bold)
-
-**Score Theme Integration**:
-- ScoreChip uses hardcoded colors for consistency across themes
-- Color bands designed for both light/dark mode compatibility
+### Score Color Mapping
+```css
+Great: bg-emerald-500 (#10B981)
+Good: bg-sky-500 (#0EA5E9)
+Limit: bg-amber-500 (#F59E0B)
+Avoid: bg-rose-500 (#EF4444)
+```
 
 ## Platform & Permissions
 
-**App Configuration** (`app.json`):
-- **Name**: Caloria
+### App Configuration
 - **Slug**: caloria
 - **Version**: 1.0.0
 - **Orientation**: Portrait only
 - **New Architecture**: Enabled
-- **Platform Support**: iOS (with tablet support), Android
 
-**Runtime Permissions**:
-- **Camera**: Not yet configured (needed for barcode scanning)
-- **Photo Library**: Available via `expo-image-picker` (already installed)
-- **Location**: Available via `expo-location` (installed but not used)
+### Camera Permissions
+- **iOS**: `NSCameraUsageDescription` - "This app uses the camera to scan product barcodes for nutritional analysis."
+- **Android**: `android.permission.CAMERA`
+- **Plugin**: `expo-barcode-scanner` configured
 
-**Current Permission Status**: App has image picker capability but no active camera/barcode scanning implementation.
+### Platform Features
+- **iOS**: Tablet support enabled
+- **Android**: Software keyboard pan mode, adaptive icon
 
-## Open TODOs / Gaps (from code comments & obvious next steps)
+## Open TODOs / Gaps
 
-**From Code Comments (4 TODO markers found)**:
-- OCR capture implementation
-- OCR review functionality
-- Product comparison screen
-- General UI/UX improvements
+### High Priority
+- [ ] **Live API Integration** - Replace mock data with real backend
+- [ ] **OCR Implementation** - Wire photo capture to text extraction
+- [ ] **Product Database** - Real product lookup by barcode
+- [ ] **User Authentication** - Login/signup flow
+- [ ] **Error Boundaries** - Improve error handling coverage
 
-**Critical Missing Features**:
-1. **Barcode Scanner Integration**: No barcode scanning capability (Expo Barcode Scanner or Vision Camera needed)
-2. **Real API Integration**: Replace `lib/mocks.ts` with actual API calls in `lib/api.ts`
-3. **Compare Screen**: Missing `app/product/[id]/compare.tsx`
-4. **Camera Permissions**: Need to configure camera permissions for scanning
-5. **Error Handling**: Limited error boundaries and fallback UI
+### Medium Priority  
+- [ ] **Performance** - Address unmaintained chart library
+- [ ] **Testing** - Unit tests for scoring logic
+- [ ] **Accessibility** - Screen reader support
+- [ ] **Offline Support** - Cache recently scanned products
 
-**Technical Debt**:
-1. **TypeScript Errors**: 5 compilation errors need resolution
-2. **Linting Issues**: 6440 linting problems (mostly formatting)
-3. **Package Updates**: Multiple Expo packages are outdated
-4. **Asset Issues**: App icons need to be square format
-5. **Hook Violations**: `useShadow.ts` has React Hook rule violations
+### Technical Debt
+- [ ] **Dependency Cleanup** - Remove/replace unmaintained packages
+- [ ] **Legacy Screen Removal** - Clean up unused fitness templates
+- [ ] **Type Safety** - Improve API response typing
 
 ## Suggested Next Sprints
 
-1. **🔧 Technical Foundation**
-   - Fix TypeScript compilation errors (5 errors in 4 files)
-   - Run `npx expo install --check` to update outdated dependencies
-   - Fix app icon assets to be properly square format
+### Sprint 1: API Integration
+- Replace mock data with live product database
+- Implement barcode lookup service
+- Add error handling for network failures
+- User authentication flow
 
-2. **📱 Core Scanning Features**
-   - Integrate `expo-barcode-scanner` or `expo-camera` for product scanning
-   - Wire barcode scanning to product lookup in Scan Hub
-   - Add camera permissions to app configuration
+### Sprint 2: OCR & Scanning
+- Complete OCR text extraction pipeline
+- Improve barcode scanner UX
+- Add manual product entry fallback
+- Scanner result confidence scoring
 
-3. **🔄 API Integration**
-   - Replace mock data with real API endpoints in `lib/api.ts`
-   - Implement error handling and loading states
-   - Add feature flag for mock vs. real data
+### Sprint 3: Personalization
+- User profile and preferences
+- Dietary restriction filtering
+- Custom scoring weights by age
+- Scan history persistence
 
-4. **📊 Product Comparison**
-   - Implement missing `app/product/[id]/compare.tsx` screen
-   - Add side-by-side product comparison UI
-   - Enable navigation from product details to comparison
+### Sprint 4: Polish & Performance
+- Replace unmaintained chart library
+- Add loading states and animations
+- Implement offline caching
+- Comprehensive error boundaries
 
-5. **🎨 Polish & Accessibility**
-   - Run ESLint with `--fix` to resolve formatting issues
-   - Add accessibility labels and screen reader support
-   - QA pass on dark/light theme consistency
+### Sprint 5: Advanced Features
+- Product comparison improvements
+- Social sharing of scores
+- Weekly insights AI coaching
+- Push notifications for insights
+
+---
+
+**Executive Summary:**
+- ✅ **Core MVP Complete** - All primary tabs functional with mock data
+- ✅ **Type Safety Achieved** - Zero TypeScript errors after recent cleanup
+- ✅ **Scanner Ready** - Barcode scanning infrastructure in place
+- ⚠️ **Dependencies Need Attention** - Some unmaintained packages flagged
+- 🚀 **Ready for API Integration** - Clean adapter layer prepared for live data

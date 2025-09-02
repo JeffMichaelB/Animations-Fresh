@@ -1,6 +1,6 @@
 // API adapter layer - switches between mock and live data sources
-import { DATA_SOURCE } from '../app/constants/dataSource';
 import * as mocks from './mocks';
+import { DATA_SOURCE } from '../app/constants/dataSource';
 
 // Re-export types (these are the same regardless of data source)
 export type {
@@ -25,34 +25,28 @@ function createLiveStub(functionName: string) {
 }
 
 // Export functions based on DATA_SOURCE
-export const getProductById = DATA_SOURCE === 'mocks' 
-  ? mocks.getProductById 
-  : createLiveStub('getProductById');
+export const getProductById =
+  DATA_SOURCE === 'mocks' ? mocks.getProductById : createLiveStub('getProductById');
 
-export const getProductByBarcode = DATA_SOURCE === 'mocks' 
-  ? mocks.getProductByBarcode 
-  : createLiveStub('getProductByBarcode');
+export const getProductByBarcode =
+  DATA_SOURCE === 'mocks' ? mocks.getProductByBarcode : createLiveStub('getProductByBarcode');
 
-export const getScore = DATA_SOURCE === 'mocks' 
-  ? mocks.getScore 
-  : createLiveStub('getScore');
+export const getScore = DATA_SOURCE === 'mocks' ? mocks.getScore : createLiveStub('getScore');
 
-export const getSwaps = DATA_SOURCE === 'mocks' 
-  ? mocks.getSwaps 
-  : createLiveStub('getSwaps');
+export const getSwaps = DATA_SOURCE === 'mocks' ? mocks.getSwaps : createLiveStub('getSwaps');
 
-export const getRecentScans = DATA_SOURCE === 'mocks' 
-  ? mocks.getRecentScans 
-  : createLiveStub('getRecentScans');
+export const getRecentScans =
+  DATA_SOURCE === 'mocks' ? mocks.getRecentScans : createLiveStub('getRecentScans');
 
-export const getScanHistory = DATA_SOURCE === 'mocks' 
-  ? mocks.getScanHistory 
-  : createLiveStub('getScanHistory');
+export const getScanHistory =
+  DATA_SOURCE === 'mocks' ? mocks.getScanHistory : createLiveStub('getScanHistory');
 
-export const getTopByCategory = DATA_SOURCE === 'mocks' 
-  ? mocks.getTopByCategory 
-  : createLiveStub('getTopByCategory');
+export const getTopByCategory =
+  DATA_SOURCE === 'mocks' ? mocks.getTopByCategory : createLiveStub('getTopByCategory');
 
-export const getWeeklyInsights = DATA_SOURCE === 'mocks' 
-  ? mocks.getWeeklyInsights 
-  : createLiveStub('getWeeklyInsights');
+export const getWeeklyInsights =
+  DATA_SOURCE === 'mocks' ? mocks.getWeeklyInsights : createLiveStub('getWeeklyInsights');
+
+// Convenience helper types derived from function returns:
+export type RecentScan = Awaited<ReturnType<typeof getRecentScans>>[number];
+export type ScanHistoryItemFromAPI = Awaited<ReturnType<typeof getScanHistory>>[number];

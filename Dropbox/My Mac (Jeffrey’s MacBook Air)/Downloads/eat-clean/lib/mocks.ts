@@ -96,12 +96,7 @@ export type ScanHistoryItem = Pick<Product, 'id' | 'name' | 'brand' | 'image' | 
 
 export type TopPickCategory = Product['category'];
 
-export const TOP_PICK_CATEGORIES: TopPickCategory[] = [
-  'Yogurt',
-  'Cereal', 
-  'Snacks',
-  'Drinks'
-];
+export const TOP_PICK_CATEGORIES: TopPickCategory[] = ['Yogurt', 'Cereal', 'Snacks', 'Drinks'];
 
 // ---------- Deterministic Fixtures ----------
 
