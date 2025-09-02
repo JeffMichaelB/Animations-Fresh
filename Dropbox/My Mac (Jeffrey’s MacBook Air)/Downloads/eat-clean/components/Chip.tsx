@@ -4,7 +4,7 @@ import { Text, View, TouchableOpacity, ViewStyle, Image, ImageSourcePropType } f
 
 import Icon, { IconName } from './Icon';
 
-import useThemeColors from '@/app/contexts/ThemeColors';
+import useThemeColors from '@/contexts/ThemeColors';
 type ChipSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl';
 
 interface ChipProps {

@@ -5,7 +5,7 @@ import { View, Text, Image, TouchableOpacity, Dimensions, Pressable } from 'reac
 import ImageCarousel from './ImageCarousel';
 import ThemedText from './ThemedText';
 
-import useThemeColors from '@/app/contexts/ThemeColors';
+import useThemeColors from '@/contexts/ThemeColors';
 
 const windowWidth = Dimensions.get('window').width;
 

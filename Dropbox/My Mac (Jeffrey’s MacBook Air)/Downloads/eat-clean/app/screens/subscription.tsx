@@ -3,7 +3,7 @@ import React, { useRef, useState } from 'react';
 import { View, Image, TouchableOpacity, Pressable } from 'react-native';
 import { ActionSheetRef } from 'react-native-actions-sheet';
 
-import useThemeColors from '../contexts/ThemeColors';
+import useThemeColors from '../../contexts/ThemeColors';
 
 import ActionSheetThemed from '@/components/ActionSheetThemed';
 import { Button } from '@/components/Button';

@@ -17,7 +17,7 @@ import Icon, { IconName } from './Icon';
 import ThemedText from './ThemedText';
 import Input from './forms/Input';
 
-import useThemeColors from '@/app/contexts/ThemeColors';
+import useThemeColors from '@/contexts/ThemeColors';
 
 interface ServiceVariantCreatorProps {
   hasStock?: boolean;

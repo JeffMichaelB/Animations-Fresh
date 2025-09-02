@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { View, Image, ScrollView, Pressable, TextInput } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import useThemeColors from '../contexts/ThemeColors';
+import useThemeColors from '../../contexts/ThemeColors';
 
 import { Button } from '@/components/Button';
 import Header, { HeaderIcon } from '@/components/Header';

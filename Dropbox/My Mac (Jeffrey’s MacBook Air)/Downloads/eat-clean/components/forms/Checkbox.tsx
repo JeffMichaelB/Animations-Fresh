@@ -4,7 +4,7 @@ import { View, Pressable } from 'react-native';
 import Icon from '../Icon';
 import ThemedText from '../ThemedText';
 
-import useThemeColors from '@/app/contexts/ThemeColors';
+import useThemeColors from '@/contexts/ThemeColors';
 
 interface CheckboxProps {
   label: string;

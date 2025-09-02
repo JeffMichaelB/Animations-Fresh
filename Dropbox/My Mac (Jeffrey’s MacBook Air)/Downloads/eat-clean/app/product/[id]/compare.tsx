@@ -2,7 +2,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ScrollView, View, Text, Image, TouchableOpacity } from 'react-native';
 
-import useThemeColors from '../../../app/contexts/ThemeColors';
+import useThemeColors from '../../../contexts/ThemeColors';
 import Card from '../../../components/Card';
 import ThemeFlatList from '../../../components/ThemeFlatList';
 import Section from '../../../components/layout/Section';

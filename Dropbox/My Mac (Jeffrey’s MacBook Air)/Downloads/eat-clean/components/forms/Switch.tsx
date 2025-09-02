@@ -12,7 +12,7 @@ import {
 import Icon, { IconName } from '../Icon';
 import ThemedText from '../ThemedText';
 
-import useThemeColors from '@/app/contexts/ThemeColors';
+import useThemeColors from '@/contexts/ThemeColors';
 
 interface SwitchProps {
   value?: boolean;

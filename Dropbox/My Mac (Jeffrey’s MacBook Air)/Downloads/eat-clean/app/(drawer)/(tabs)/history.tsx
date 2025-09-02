@@ -5,7 +5,7 @@ import { router } from 'expo-router';
 import React, { useState, useEffect } from 'react';
 import { View, FlatList, ListRenderItem, Image, TouchableOpacity } from 'react-native';
 
-import type { ScanHistoryItem } from '../../types/domain';
+import type { ScanHistoryItem } from '../../../types/domain';
 
 import Avatar from '@/components/Avatar';
 import { Chip } from '@/components/Chip';

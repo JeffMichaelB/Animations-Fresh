@@ -2,7 +2,7 @@
 import React from 'react';
 import { View, Text } from 'react-native';
 
-import { useThemeColors } from '../../app/contexts/ThemeColors';
+import { useThemeColors } from '../../contexts/ThemeColors';
 import ThemedText from '../ThemedText';
 
 // Using simple string concatenation instead of classnames for now

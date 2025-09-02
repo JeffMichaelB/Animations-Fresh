@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { Image, ScrollView, View, Text, TouchableOpacity } from 'react-native';
 
 // Reuse existing primitives from your template:
-import { useThemeColors } from '../../app/contexts/ThemeColors';
+import { useThemeColors } from '../../contexts/ThemeColors';
 import Card from '../../components/Card';
 import Header from '../../components/Header';
 import ProgressBar from '../../components/ProgressBar';

@@ -7,11 +7,11 @@ import React, { useState, useEffect, useRef } from 'react';
 import { View, FlatList, ListRenderItem, Image, TouchableOpacity } from 'react-native';
 import { ActionSheetRef } from 'react-native-actions-sheet';
 
-import type { RecentScan } from '../../types/domain';
+import type { RecentScan } from '../../../types/domain';
 
 import ActionSheetThemed from '@/components/ActionSheetThemed';
 import Avatar from '@/components/Avatar';
-import BarcodeScanner from '@/components/BarcodeScanner';
+
 import { Button } from '@/components/Button';
 import Card from '@/components/Card';
 import Section from '@/components/layout/Section';
@@ -22,7 +22,7 @@ import { showError } from '@/lib/toast';
 export default function ScanHubScreen() {
   const [recentScans, setRecentScans] = useState<RecentScan[]>([]);
   const [loading, setLoading] = useState(true);
-  const [showBarcodeScanner, setShowBarcodeScanner] = useState(false);
+
   const [showScannerSheet, setShowScannerSheet] = useState(false);
   const actionSheetRef = useRef<ActionSheetRef>(null);
 
@@ -71,9 +71,7 @@ export default function ScanHubScreen() {
     }
   };
 
-  const closeBarcodeScanner = () => {
-    setShowBarcodeScanner(false);
-  };
+
 
   const renderRecentScanItem: ListRenderItem<RecentScan> = ({ item }) => (
     <Card
@@ -191,12 +189,7 @@ export default function ScanHubScreen() {
         </View>
       </ActionSheetThemed>
 
-      {/* Barcode Scanner Modal */}
-      <BarcodeScanner
-        isVisible={showBarcodeScanner}
-        onClose={closeBarcodeScanner}
-        onBarcodeScanned={handleBarcodeScanned}
-      />
+
 
       {/* New Scanner Sheet */}
       <ScannerSheet

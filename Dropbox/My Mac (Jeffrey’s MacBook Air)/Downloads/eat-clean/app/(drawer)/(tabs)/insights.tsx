@@ -5,7 +5,7 @@ import ThemedText from 'components/ThemedText';
 import React, { useState, useEffect } from 'react';
 import { View } from 'react-native';
 
-import type { WeeklyInsights } from '../../types/domain';
+import type { WeeklyInsights } from '../../../types/domain';
 
 import Avatar from '@/components/Avatar';
 import BarChartCard from '@/components/BarChartCard';

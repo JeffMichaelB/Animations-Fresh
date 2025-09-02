@@ -2,8 +2,8 @@ import { useFonts, Outfit_400Regular, Outfit_700Bold } from '@expo-google-fonts/
 import { Drawer } from 'expo-router/drawer';
 import React from 'react';
 
-import { DrawerProvider } from '../contexts/DrawerContext';
-import { useThemeColors } from '../contexts/ThemeColors';
+import { DrawerProvider } from '../../contexts/DrawerContext';
+import { useThemeColors } from '../../contexts/ThemeColors';
 
 import CustomDrawerContent from '@/components/CustomDrawerContent';
 

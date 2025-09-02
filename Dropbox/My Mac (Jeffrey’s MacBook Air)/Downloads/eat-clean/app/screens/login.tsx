@@ -14,7 +14,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import useThemeColors from '@/app/contexts/ThemeColors';
+import useThemeColors from '@/contexts/ThemeColors';
 import AnimatedView from '@/components/AnimatedView';
 import { Button } from '@/components/Button';
 import Icon from '@/components/Icon';

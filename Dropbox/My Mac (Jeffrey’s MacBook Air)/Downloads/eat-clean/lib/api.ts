@@ -1,6 +1,6 @@
 // API adapter layer - switches between mock and live data sources
 import * as mocks from './mocks';
-import { DATA_SOURCE } from '../app/constants/dataSource';
+import { DATA_SOURCE } from '../constants/dataSource';
 
 // Re-export types (these are the same regardless of data source)
 export type {

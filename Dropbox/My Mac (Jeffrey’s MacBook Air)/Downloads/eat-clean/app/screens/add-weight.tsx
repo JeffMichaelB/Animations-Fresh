@@ -8,7 +8,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import useThemeColors from '../contexts/ThemeColors';
+import useThemeColors from '../../contexts/ThemeColors';
 
 import { Button } from '@/components/Button';
 import Header, { HeaderIcon } from '@/components/Header';

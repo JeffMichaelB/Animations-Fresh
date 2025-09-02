@@ -5,7 +5,7 @@ import { View, TouchableOpacity, Animated, StyleSheet, ViewStyle } from 'react-n
 import Icon, { IconName } from './Icon';
 import ThemedText from './ThemedText';
 
-import useThemeColors from '@/app/contexts/ThemeColors';
+import useThemeColors from '@/contexts/ThemeColors';
 
 interface FloatingButtonProps {
   icon: IconName;

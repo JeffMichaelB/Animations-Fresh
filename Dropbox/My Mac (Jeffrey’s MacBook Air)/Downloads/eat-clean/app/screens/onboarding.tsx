@@ -4,7 +4,7 @@ import { View, ScrollView, Image, TouchableOpacity, Platform } from 'react-nativ
 import { RulerPicker } from 'react-native-ruler-picker';
 import WheelPickerExpo from 'react-native-wheel-picker-expo';
 
-import { useThemeColors } from '../contexts/ThemeColors';
+import { useThemeColors } from '../../contexts/ThemeColors';
 
 import { Button } from '@/components/Button';
 import { ThemedCalendar } from '@/components/Calendar';

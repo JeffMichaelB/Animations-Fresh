@@ -6,7 +6,7 @@ import Svg, { Circle } from 'react-native-svg';
 import Icon from './Icon';
 import ThemedText from './ThemedText';
 
-import useThemeColors from '@/app/contexts/ThemeColors';
+import useThemeColors from '@/contexts/ThemeColors';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 

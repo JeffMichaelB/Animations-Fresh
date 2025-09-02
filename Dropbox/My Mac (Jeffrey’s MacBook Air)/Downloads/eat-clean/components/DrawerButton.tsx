@@ -1,5 +1,5 @@
 import { DrawerActions, useNavigation, NavigationProp } from '@react-navigation/native';
-import { useThemeColors } from 'app/contexts/ThemeColors';
+import { useThemeColors } from '../contexts/ThemeColors';
 import React from 'react';
 import { Pressable, View, ViewStyle } from 'react-native';
 

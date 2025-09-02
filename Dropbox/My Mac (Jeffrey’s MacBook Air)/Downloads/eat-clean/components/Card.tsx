@@ -18,7 +18,7 @@ import Favorite from './Favorite';
 import Icon from './Icon';
 import ThemedText from './ThemedText';
 
-import useThemeColors from '@/app/contexts/ThemeColors';
+import useThemeColors from '@/contexts/ThemeColors';
 import useShadow, { shadowPresets } from '@/utils/useShadow';
 
 const { width: windowWidth } = Dimensions.get('window');

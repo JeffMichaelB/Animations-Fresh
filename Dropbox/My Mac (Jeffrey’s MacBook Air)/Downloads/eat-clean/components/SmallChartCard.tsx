@@ -5,7 +5,7 @@ import { LineChart } from 'react-native-chart-kit';
 import Icon from './Icon';
 import ThemedText from './ThemedText';
 
-import useThemeColors from '@/app/contexts/ThemeColors';
+import useThemeColors from '@/contexts/ThemeColors';
 
 interface SmallChartCardProps {
   title: string;

@@ -6,8 +6,8 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import ErrorBoundary from '../components/ErrorBoundary';
 import ToastProvider from '../components/ToastProvider';
-import useThemeColors from './contexts/ThemeColors';
-import { ThemeProvider } from './contexts/ThemeContext';
+import useThemeColors from '../contexts/ThemeColors';
+import { ThemeProvider } from '../contexts/ThemeContext';
 
 export default function RootLayout() {
   const colors = useThemeColors();

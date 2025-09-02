@@ -4,7 +4,7 @@ import { View, Animated, Easing } from 'react-native';
 
 import ThemedText from './ThemedText';
 
-import useThemeColors from '@/app/contexts/ThemeColors';
+import useThemeColors from '@/contexts/ThemeColors';
 
 interface BarChartCardProps {
   data: number[];

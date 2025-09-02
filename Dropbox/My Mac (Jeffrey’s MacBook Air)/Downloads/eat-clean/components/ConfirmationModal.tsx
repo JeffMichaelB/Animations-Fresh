@@ -3,8 +3,8 @@ import React from 'react';
 import { View, Text, Pressable, Platform } from 'react-native';
 import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
 
-import useThemeColors from '@/app/contexts/ThemeColors';
-import { useTheme } from '@/app/contexts/ThemeContext';
+import useThemeColors from '@/contexts/ThemeColors';
+import { useTheme } from '@/contexts/ThemeContext';
 import ThemedText from '@/components/ThemedText';
 
 interface ConfirmationModalProps {
