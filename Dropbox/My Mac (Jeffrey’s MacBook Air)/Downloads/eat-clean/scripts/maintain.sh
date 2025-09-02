@@ -33,7 +33,7 @@ run_check() {
 # Run the checks
 run_check "TypeScript type checking" "npm run typecheck"
 run_check "ESLint code linting" "npm run lint"
-run_check "Expo environment check" "npx expo doctor"
+run_check "Expo environment check" "npx expo-doctor"
 
 # Print summary
 echo ""
