@@ -2,8 +2,12 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useEffect, useMemo, useState } from 'react';
 import { View, Text, Image, TouchableOpacity, FlatList } from 'react-native';
 
+import Avatar from '../../../components/Avatar';
+import Header from '../../../components/Header';
+import Icon from '../../../components/Icon';
 import Section from '../../../components/layout/Section';
 import ScoreChip from '../../../components/score/ScoreChip';
+import ThemedScroller from '../../../components/ThemeScroller';
 import { getProductById, getScore, type Product, type ScoreSummary } from '../../../lib/api';
 
 type CompareRow = {
@@ -55,8 +59,22 @@ export default function CompareScreen() {
   const winner = rows[0];
 
   return (
-    <View className="flex-1 bg-background">
-      <Section title="Top choice" subtitle="Ranked by KidSmart score" className="px-global pt-global">
+    <>
+      <Header
+        title="Compare Products"
+        className="bg-secondary"
+        leftComponent={
+          <Avatar src={require('@/assets/img/user-3.jpg')} size="sm" link="/screens/profile" />
+        }
+        rightComponents={[
+          <TouchableOpacity key="close" onPress={() => router.back()}>
+            <Icon name="X" size={24} className="text-light-text dark:text-dark-text" />
+          </TouchableOpacity>,
+        ]}
+      />
+
+      <ThemedScroller className="flex-1">
+        <Section title="Top choice" subtitle="Ranked by KidSmart score" className="px-global mt-8 mb-6">
         {/* Winner card */}
         {!loading && winner && (
           <TouchableOpacity
@@ -94,10 +112,10 @@ export default function CompareScreen() {
             </View>
           </TouchableOpacity>
         )}
-      </Section>
+              </Section>
 
-      {/* Ranked list (includes the winner again as #1 for clarity) */}
-      <Section title="All contenders" className="px-global">
+        {/* Ranked list (includes the winner again as #1 for clarity) */}
+        <Section title="All contenders" className="px-global mb-6">
         <FlatList
           data={rows}
           keyExtractor={(r) => r.id}
@@ -130,26 +148,33 @@ export default function CompareScreen() {
             </TouchableOpacity>
           )}
         />
-      </Section>
+        </Section>
 
-      {/* CTA to winner (redundant but handy at bottom) */}
-      {winner && (
-        <View className="px-global py-6">
+        {/* CTA to winner (redundant but handy at bottom) */}
+        {winner && (
+          <View className="px-global py-6">
           <TouchableOpacity
-            className="rounded-xl bg-primary px-4 py-3"
+            className="rounded-xl px-4 py-3"
             onPress={() => router.replace(`/product/${winner.id}`)}
             accessibilityRole="button"
             accessibilityLabel={`Use best alternative: ${winner.product.name}`}
             accessibilityHint="Navigate to the top scoring product"
-            style={{ minHeight: 44 }}
+            style={{ 
+              minHeight: 44,
+              backgroundColor: '#10b981', // emerald-500 for consistency with ribbon
+            }}
           >
-            <Text className="text-center text-base font-semibold text-white">
+            <Text 
+              className="text-center text-base font-semibold"
+              style={{ color: 'white' }}
+            >
               Use best alternative ({winner.product.name})
             </Text>
           </TouchableOpacity>
-        </View>
-      )}
-    </View>
+          </View>
+        )}
+      </ThemedScroller>
+    </>
   );
 }
 
